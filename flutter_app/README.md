@@ -1,4 +1,4 @@
-# gece_lena
+# Riven (Flutter Desktop & Mobile)
 
 A new Flutter project.
 

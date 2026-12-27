@@ -1,4 +1,4 @@
-"""openWakeWord ("Gece", "Lena", "Gece Lena") dinleyici iskeleti ve model yolu kontrolü."""
+"""openWakeWord ("Riven", "Hey Riven") dinleyici iskeleti ve model yolu kontrolü."""
 
 from __future__ import annotations
 
@@ -13,18 +13,18 @@ except ImportError:  # pragma: no cover - opsiyonel bağımlılık
     openwakeword = None
     OWWModel = None
 
-DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "models" / "gece_lena.onnx"
-DEFAULT_WAKE_WORDS = ("gece", "lena", "gece lena")
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "models" / "riven.onnx"
+DEFAULT_WAKE_WORDS = ("riven", "hey riven")
 
 
 class WakeWordListener:
-    """'Gece', 'Lena' ve 'Gece Lena' wake-word algılama servisi iskeleti."""
+    """'Riven' ve 'Hey Riven' wake-word algılama servisi iskeleti."""
 
     def __init__(
         self,
         model_path: str | Path | None = None,
         threshold: float = 0.5,
-        phrase: str = "Gece Lena",
+        phrase: str = "Riven",
         wake_words: list[str] | tuple[str, ...] | None = None,
     ) -> None:
         self.model_path = Path(model_path) if model_path else DEFAULT_MODEL_PATH
@@ -56,7 +56,7 @@ class WakeWordListener:
             "message": (
                 "Wake-word dinleyici hazır."
                 if (openwakeword is not None and self.model_exists())
-                else "Wake-word için openWakeWord paketi ve 'gece_lena.onnx' modeli gerekiyor."
+                else "Wake-word için openWakeWord paketi ve 'riven.onnx' modeli gerekiyor."
             ),
         }
 
@@ -81,7 +81,7 @@ class WakeWordListener:
                 "model_path": str(self.model_path),
                 "message": (
                     f"Wake-word modeli bulunamadı: {self.model_path}. "
-                    "Özel 'gece_lena.onnx' modelini bu yola yerleştirin."
+                    "Özel 'riven.onnx' modelini bu yola yerleştirin."
                 ),
             }
 
@@ -104,7 +104,7 @@ class WakeWordListener:
                 _ = callback
             self._running = False
 
-        self._thread = threading.Thread(target=_loop, daemon=True, name="gece-lena-wakeword")
+        self._thread = threading.Thread(target=_loop, daemon=True, name="riven-wakeword")
         self._thread.start()
         return {
             "ok": True,

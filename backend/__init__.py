@@ -1,3 +1,3 @@
-"""Gece Lena merkezi Windows backend paketi."""
+"""Riven merkezi Windows backend paketi."""
 
-__version__ = "0.4.0"
+__version__ = "0.8.0"

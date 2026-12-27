@@ -319,7 +319,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
               style: const TextStyle(fontSize: 11),
               decoration: const InputDecoration(
                 labelText: 'API Bearer Token',
-                hintText: 'Gece Lena token',
+                hintText: 'Riven token',
               ),
             ),
             const SizedBox(height: 8),

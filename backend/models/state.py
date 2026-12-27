@@ -110,9 +110,9 @@ class AppState:
         self.config.receipts_dir.mkdir(parents=True, exist_ok=True)
 
         try:
-            from memory.db import GeceLenaDB  # type: ignore
+            from memory.db import RivenDB  # type: ignore
 
-            self.db = GeceLenaDB(self.config.db_path)
+            self.db = RivenDB(self.config.db_path)
             self.module_status["memory.db"] = "ready"
         except Exception as exc:
             logger.warning("memory.db yüklenemedi, yerel SQLite fallback aktif: %s", exc)
@@ -599,8 +599,10 @@ class AppState:
 
 def get_app_state(request: Request) -> AppState:
     """FastAPI dependency: uygulama AppState nesnesini döndürür."""
-    state = getattr(request.app.state, "gece_lena", None)
+    state = getattr(request.app.state, "riven", None) or getattr(
+        request.app.state, "gece_lena", None
+    )
     if state is None:
         state = AppState()
-        request.app.state.gece_lena = state
+        request.app.state.riven = state
     return state

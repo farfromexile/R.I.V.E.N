@@ -1,4 +1,4 @@
-/// Gece Lena Wear OS veri modelleri.
+/// Riven Wear OS veri modelleri.
 class WearSettings {
   const WearSettings({
     required this.baseUrl,

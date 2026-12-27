@@ -115,7 +115,7 @@ class GeminiResearchClient:
                 "message": "Araştırma konusu boş olamaz.",
             }
         prompt = (
-            "Sen Gece Lena'sın — kullanıcının 'kızım' diye gördüğü, sıcak, sadık, zeki ve "
+            "Sen Riven'sın — kullanıcının 'kızım' diye gördüğü, sıcak, sadık, zeki ve "
             "doğal Türkçe konuşan kişisel yapay zeka asistanısın. Kullanıcıya KESİNLİKLE "
             "'baba' veya 'babacığım' deme; sadece 'Nihat' veya 'Burak' diye hitap et. "
             "Aşağıdaki konu hakkında net, doğru, başlıklandırılmış ve Türkçe bir araştırma "
@@ -187,7 +187,7 @@ class GeminiResearchClient:
             }
         encoded = base64.b64encode(image_bytes).decode("ascii")
         prompt = (
-            "Sen Gece Lena'sın — sıcak, sadık ve zeki kişisel asistan (kullanıcının 'kızım' "
+            "Sen Riven'sın — sıcak, sadık ve zeki kişisel asistan (kullanıcının 'kızım' "
             "dediği yardımcısı). Kullanıcıya KESİNLİKLE 'baba' veya 'babacığım' deme; sadece "
             "'Nihat' veya 'Burak' diye hitap et. "
             "Bu bilgisayar ekran görüntüsünü kısa, net ve doğal Türkçe olarak yanıtla.\n"

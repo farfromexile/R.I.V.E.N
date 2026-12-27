@@ -9,7 +9,7 @@ import '../theme/crimson_theme.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key, required this.api});
-  final GeceLenaApiClient api;
+  final RivenApiClient api;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -249,7 +249,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Üst sıcak karşılama şeridi (şeffaf arka planlı Gece Lena portresi)
+        // Üst sıcak karşılama şeridi (şeffaf arka planlı Riven portresi)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
           child: LabPanel(
@@ -269,7 +269,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Image.asset(
-                    'assets/images/gece_lena_avatar.png',
+                    'assets/images/riven_avatar.png',
                     fit: BoxFit.cover,
                     alignment: Alignment.topCenter,
                     errorBuilder: (_, _, _) => const Icon(
@@ -425,7 +425,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       controller: _inputCtrl,
                       onSubmitted: (_) => _sendMessage(),
                       decoration: const InputDecoration(
-                        hintText: 'Gece Lena’ya yaz veya konuş...',
+                        hintText: 'Riven’a yaz veya konuş...',
                       ),
                     ),
                   ),
@@ -478,7 +478,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Image.asset(
-                  'assets/images/gece_lena_avatar.png',
+                  'assets/images/riven_avatar.png',
                   fit: BoxFit.contain,
                   alignment: Alignment.bottomCenter,
                   errorBuilder: (_, _, _) => const Icon(
@@ -540,7 +540,7 @@ class _ChatScreenState extends State<ChatScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                isUser ? 'NİHAT' : 'GECE LENA',
+                isUser ? 'NİHAT' : 'RIVEN',
                 style: CrimsonTextStyles.eyebrow.copyWith(
                   color: isUser ? CrimsonColors.textMuted : CrimsonColors.crimson,
                 ),
@@ -613,7 +613,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(
-                'assets/images/gece_lena_avatar.png',
+                'assets/images/riven_avatar.png',
                 fit: BoxFit.cover,
                 alignment: Alignment.topCenter,
                 errorBuilder: (_, _, _) => const Icon(

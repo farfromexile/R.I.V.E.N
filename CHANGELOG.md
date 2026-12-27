@@ -1,5 +1,25 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## [0.8.0] - 2026-12-27 — Riven Dönüşümü
+### Değişti
+- **Marka & Kimlik Dönüşümü (`Gece Lena` → `Riven`):**
+  - Proje ve asistan adı **Riven** olarak güncellendi; sıcak/sadık *"kızım"* bağı ve **`Nihat` / `Burak`** hitabı aynen korundu (kesinlikle *"baba"* / *"babacığım"* yok).
+  - Wake-word listesi: **`["riven", "hey riven"]`** (`voice/models/riven.onnx`).
+  - Karakter görünümü notu eklendi: platin-beyaz dik örgülü topuz ve yan kakül saç, kehribar gözler.
+- **Yapılandırma & Veri Göçü (`config.yaml`, `.env.example`, `memory/data/riven.db`):**
+  - `db_path: "memory/data/riven.db"` — mevcut `gece_lena.db` çevrimiçi SQLite yedekleme API'siyle tüm kayıtlar (nabız geçmişi, sohbetler, harcamalar, 9.718 Obsidian notu) korunarak `riven.db` olarak kopyalandı.
+  - `RIVEN_API_TOKEN`, `RIVEN_DB_PATH`, `RIVEN_ENV`, `RIVEN_HOST`, `RIVEN_PORT`, `RIVEN_OBSIDIAN_VAULT`, `RIVEN_OBSIDIAN_WATCH` öncelikli oldu; `GECE_LENA_*` geriye dönük uyumlu fallback olarak korundu.
+- **Backend, Hafıza, Entegrasyonlar & Ses Katmanı:**
+  - `backend/`: FastAPI başlığı (`Riven Core API`), `riven.backend` logger, `app.state.riven`, `/api/config/ui-bootstrap` (`app_name: "Riven"`, `wake_words: ["Riven", "Hey Riven"]`), `chat_engine.py` Riven kişiliği ve görünüm notu.
+  - `memory/db.py`: `RivenDB` ana sınıfı (+ geriye uyumlu `GeceLenaDB = RivenDB` alias).
+  - `memory/active_facts.py`: `RIVEN_PERSONA_HEADER` ve `build_prompt_context()` Riven başlığı.
+  - `obsidian_templates/GeceLena/` → `obsidian_templates/Riven/` (`profil/riven-kisilik.md`); eksik şablonlar `vault/Riven/` içine kopyalandı.
+  - `integrations/gemini_research.py` ve `voice/{wakeword,tts_service}.py` Riven adlandırmasına taşındı (`RIVEN_TTS_TEXT`, `riven.onnx`).
+- **Windows Başlatıcı, Tepsi & Dokümantasyon:**
+  - `windows_app/`: `autostart.py` (`DEFAULT_APP_NAME = "Riven"`), `tray.py` (`RivenTrayApp`), `desktop_launcher.py` (`riven.exe` + `gece_lena.exe` fallback), `icon_gen.py` (`riven_icon.ico`).
+  - `start_gece_lena.bat` → `start_riven.bat`, `scripts/run_backend_silent.py` (`%LOCALAPPDATA%\Riven\backend.log`), `scripts/create_desktop_shortcut.ps1` → masaüstü **`Riven.lnk`**.
+  - `docs/GECE_LENA_PROJE.md` → `docs/RIVEN_PROJE.md`, `README.md` ve `CHANGELOG.md` güncellendi.
+
 ## [0.7.3] - 2026-12-25
 ### Düzeltildi (Kritik Motor Çökmesi)
 - **Flutter 3.50.1 `AccessibilityBridge` `0xc0000005` / `0xc000041d` Çökmesi (`flutter_app/`):**

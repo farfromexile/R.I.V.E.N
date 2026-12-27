@@ -37,8 +37,8 @@ class LiveEventItem {
   }
 }
 
-class GeceLenaApiClient extends ChangeNotifier {
-  GeceLenaApiClient({http.Client? httpClient, bool autoInit = true})
+class RivenApiClient extends ChangeNotifier {
+  RivenApiClient({http.Client? httpClient, bool autoInit = true})
       : _http = httpClient ?? http.Client() {
     if (autoInit) {
       unawaited(initialize());
@@ -60,7 +60,7 @@ class GeceLenaApiClient extends ChangeNotifier {
   bool _wsConnected = false;
   String? _lastError;
   String _greetingText = 'Merhaba Nihat, hazırım';
-  List<String> _wakeWords = const ['Gece', 'Lena', 'Gece Lena'];
+  List<String> _wakeWords = const ['Riven'];
 
   WebSocketChannel? _wsChannel;
   StreamSubscription<dynamic>? _wsSub;
@@ -749,7 +749,7 @@ class GeceLenaApiClient extends ChangeNotifier {
     return res;
   }
 
-  // === Gece Lena Akıllı Sohbet Beyni ===
+  // === Riven Akıllı Sohbet Beyni ===
   Future<Map<String, dynamic>> sendChat({
     required String message,
     bool speakReply = false,
@@ -768,7 +768,7 @@ class GeceLenaApiClient extends ChangeNotifier {
       },
       timeout: const Duration(seconds: 60),
     );
-    _pushEvent('chat.reply', resolvedSource, 'Gece Lena yanıtladı');
+    _pushEvent('chat.reply', resolvedSource, 'Riven yanıtladı');
     notifyListeners();
     return res;
   }

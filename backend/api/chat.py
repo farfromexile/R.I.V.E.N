@@ -1,4 +1,4 @@
-"""Gece Lena sohbet uçları: POST /api/chat ve GET /api/chat/history."""
+"""Riven sohbet uçları: POST /api/chat ve GET /api/chat/history."""
 
 from __future__ import annotations
 

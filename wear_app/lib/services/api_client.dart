@@ -5,9 +5,9 @@ import 'package:http/http.dart' as http;
 
 import '../models/wear_models.dart';
 
-/// Gece Lena FastAPI çekirdeği için HTTP istemcisi.
-class GeceLenaApiClient {
-  GeceLenaApiClient({
+/// Riven FastAPI çekirdeği için HTTP istemcisi.
+class RivenApiClient {
+  RivenApiClient({
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 6),
   }) : _http = httpClient ?? http.Client();

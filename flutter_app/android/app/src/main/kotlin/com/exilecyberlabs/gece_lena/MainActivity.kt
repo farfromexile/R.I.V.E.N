@@ -66,7 +66,7 @@ class MainActivity : FlutterActivity() {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "tr-TR")
             putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Gece Lena dinliyor...")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Riven dinliyor...")
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         }
         try {

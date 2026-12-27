@@ -29,10 +29,10 @@ class _NavItem {
 
 const _navItems = <_NavItem>[
   _NavItem(
-    label: 'Gece Lena',
-    shortLabel: 'Lena',
+    label: 'Riven',
+    shortLabel: 'Riven',
     icon: Icons.auto_awesome_outlined,
-    title: 'Gece Lena — Sohbet & Komut',
+    title: 'Riven — Sohbet & Komut',
   ),
   _NavItem(
     label: 'Komuta Merkezi',
@@ -68,7 +68,7 @@ const _navItems = <_NavItem>[
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.api});
-  final GeceLenaApiClient api;
+  final RivenApiClient api;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -227,7 +227,7 @@ class _DesktopSidebar extends StatelessWidget {
     required this.onSelect,
   });
 
-  final GeceLenaApiClient api;
+  final RivenApiClient api;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
 
@@ -251,7 +251,7 @@ class _DesktopSidebar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Üst marka alanı: Gece Lena Amblem
+          // Üst marka alanı: Riven Amblem
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
             child: Row(
@@ -269,7 +269,7 @@ class _DesktopSidebar extends StatelessWidget {
                   ),
                   child: ClipOval(
                     child: Image.asset(
-                      'assets/images/gece_lena_emblem.png',
+                      'assets/images/riven_emblem.png',
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const Icon(
                         Icons.local_florist_outlined,
@@ -285,7 +285,7 @@ class _DesktopSidebar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'GECE LENA',
+                        'RIVEN',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -295,7 +295,7 @@ class _DesktopSidebar extends StatelessWidget {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'CRIMSON LAB · v0.4',
+                        'CRIMSON LAB · v0.8',
                         style: TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w600,
@@ -436,7 +436,7 @@ class _TopBar extends StatelessWidget {
     required this.compact,
   });
 
-  final GeceLenaApiClient api;
+  final RivenApiClient api;
   final String title;
   final bool compact;
 
@@ -465,7 +465,7 @@ class _TopBar extends StatelessWidget {
           if (compact) ...[
             ClipOval(
               child: Image.asset(
-                'assets/images/gece_lena_emblem.png',
+                'assets/images/riven_emblem.png',
                 width: 28,
                 height: 28,
                 fit: BoxFit.cover,
@@ -526,7 +526,7 @@ class _TopBar extends StatelessWidget {
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Image.asset(
-                      'assets/images/gece_lena_avatar.png',
+                      'assets/images/riven_avatar.png',
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
                       errorBuilder: (_, _, _) => Container(

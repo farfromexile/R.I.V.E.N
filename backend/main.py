@@ -1,4 +1,4 @@
-"""Gece Lena merkezi FastAPI + WebSocket ana sunucusu."""
+"""Riven merkezi FastAPI + WebSocket ana sunucusu."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from backend.models.state import AppState
 from backend.orchestrator import Orchestrator
 from backend.router import CommandRouter
 
-logger = logging.getLogger("gece_lena.backend")
+logger = logging.getLogger("riven.backend")
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)-7s | %(name)s | %(message)s",
@@ -103,7 +103,7 @@ def create_app(config: AppConfig | None = None, state: AppState | None = None) -
         description="Windows 7/24 çekirdeği, çift telefon ve Galaxy Watch8 Classic için merkezi API.",
         lifespan=lifespan,
     )
-    app.state.gece_lena = app_state
+    app.state.riven = app_state
 
     app.add_middleware(
         CORSMiddleware,
@@ -157,10 +157,10 @@ def create_app(config: AppConfig | None = None, state: AppState | None = None) -
 
     def _render_spotify_html(body_html: str) -> str:
         return f"""<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><title>Gece Lena — Spotify OAuth</title></head>
+<html lang="tr"><head><meta charset="utf-8"><title>Riven — Spotify OAuth</title></head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#09080A;color:#FAF8F5;font-family:Segoe UI,system-ui,sans-serif;padding:24px;">
   <div style="max-width:560px;width:100%;background:#131115;border:1px solid #312B36;border-radius:16px;padding:28px;">
-    <div style="font-size:12px;letter-spacing:0.12em;color:#4EC5D4;margin-bottom:8px;">GECE LENA · EXILE CYBER LABS</div>
+    <div style="font-size:12px;letter-spacing:0.12em;color:#4EC5D4;margin-bottom:8px;">RIVEN · EXILE CYBER LABS</div>
     {body_html}
   </div>
 </body></html>"""
@@ -172,11 +172,12 @@ def create_app(config: AppConfig | None = None, state: AppState | None = None) -
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="ui-bootstrap yalnızca yerel (loopback) istemcilere açıktır.",
             )
+        ui_wake_words = [w.title() for w in cfg.wake_words] if cfg.wake_words else ["Riven", "Hey Riven"]
         return {
             "token": cfg.api_token,
             "app_name": cfg.app_name,
             "theme": cfg.theme,
-            "wake_words": cfg.wake_words,
+            "wake_words": ui_wake_words,
             "persona": cfg.persona,
         }
 
@@ -303,7 +304,7 @@ def create_app(config: AppConfig | None = None, state: AppState | None = None) -
                 body_html = (
                     '<h1 style="color:#C8EB78;margin:0 0 12px;font-size:22px;">'
                     "Spotify Premium Bağlandı!</h1>"
-                    '<p style="color:#FAF8F5;margin:0 0 8px;">Gece Lena artık Spotify hesabını anında kontrol edebilir.</p>'
+                    '<p style="color:#FAF8F5;margin:0 0 8px;">Riven artık Spotify hesabını anında kontrol edebilir.</p>'
                     '<p style="color:#9A929E;margin:0;font-size:13px;">Bu sekmeyi güvenle kapatabilirsin.</p>'
                 )
                 return HTMLResponse(_render_spotify_html(body_html), status_code=200)

@@ -1,4 +1,4 @@
-"""Gece Lena yapılandırma yükleyici (config.yaml + .env + ortam değişkenleri)."""
+"""Riven yapılandırma yükleyici (config.yaml + .env + ortam değişkenleri)."""
 
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DEV_TOKEN = "gece-lena-dev-token"
-DEFAULT_WAKE_WORDS = ["gece", "lena", "gece lena"]
+DEFAULT_DEV_TOKEN = "riven-dev-token"
+DEFAULT_WAKE_WORDS = ["riven", "hey riven"]
 DEFAULT_PERSONA: dict[str, Any] = {
-    "name": "Gece Lena",
+    "name": "Riven",
     "role": "daughter",
     "user_call": "Nihat",
     "user_names": ["Nihat", "Burak"],
@@ -87,8 +87,8 @@ def _parse_bool(value: Any, default: bool = False) -> bool:
 class AppConfig:
     """Merkezi uygulama yapılandırması."""
 
-    app_name: str = "Gece Lena"
-    version: str = "0.4.0"
+    app_name: str = "Riven"
+    version: str = "0.8.0"
     env: str = "development"
     timezone: str = "Europe/Istanbul"
     theme: str = "crimson-lab"
@@ -106,7 +106,7 @@ class AppConfig:
     max_upload_mb: int = 15
 
     project_root: Path = PROJECT_ROOT
-    db_path: Path = field(default_factory=lambda: PROJECT_ROOT / "memory" / "data" / "gece_lena.db")
+    db_path: Path = field(default_factory=lambda: PROJECT_ROOT / "memory" / "data" / "riven.db")
     receipts_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "data" / "receipts")
 
     obsidian_vault_path: Path | None = None
@@ -171,29 +171,40 @@ def load_config(
     gm_sec = int_sec.get("gemini") or {}
     adb_sec = int_sec.get("adb") or {}
 
-    env_name = os.getenv("GECE_LENA_ENV", str(app_sec.get("env", "development"))).strip().lower()
-    raw_token = os.getenv("GECE_LENA_API_TOKEN") or str(srv_sec.get("api_token") or "")
+    env_name = (
+        os.getenv("RIVEN_ENV")
+        or os.getenv("GECE_LENA_ENV")
+        or str(app_sec.get("env", "development"))
+    ).strip().lower()
+    raw_token = (
+        os.getenv("RIVEN_API_TOKEN")
+        or os.getenv("GECE_LENA_API_TOKEN")
+        or str(srv_sec.get("api_token") or "")
+    )
     raw_token = raw_token.strip()
 
     using_default_token = False
     if not raw_token:
         if env_name == "production":
             raise RuntimeError(
-                "GECE_LENA_API_TOKEN üretim (production) ortamında zorunludur."
+                "RIVEN_API_TOKEN üretim (production) ortamında zorunludur."
             )
         raw_token = DEFAULT_DEV_TOKEN
         using_default_token = True
         logger.warning(
-            "GECE_LENA_API_TOKEN tanımlı değil; geliştirme amaçlı varsayılan dev token aktif."
+            "RIVEN_API_TOKEN tanımlı değil; geliştirme amaçlı varsayılan dev token aktif."
         )
 
-    raw_db = os.getenv("GECE_LENA_DB_PATH") or str(
-        stg_sec.get("db_path", "memory/data/gece_lena.db")
+    raw_db = (
+        os.getenv("RIVEN_DB_PATH")
+        or os.getenv("GECE_LENA_DB_PATH")
+        or str(stg_sec.get("db_path", "memory/data/riven.db"))
     )
     raw_receipts = str(stg_sec.get("receipts_dir", "data/receipts"))
 
     raw_vault = (
         os.getenv("OBSIDIAN_VAULT_PATH")
+        or os.getenv("RIVEN_OBSIDIAN_VAULT")
         or os.getenv("GECE_LENA_OBSIDIAN_VAULT")
         or str(obs_sec.get("vault_path", ""))
     ).strip()
@@ -237,15 +248,15 @@ def load_config(
     max_width = int(raw_max_w) if raw_max_w is not None else None
 
     return AppConfig(
-        app_name=str(app_sec.get("name", "Gece Lena")),
-        version=str(app_sec.get("version", "0.4.0")),
+        app_name=str(app_sec.get("name", "Riven")),
+        version=str(app_sec.get("version", "0.8.0")),
         env=env_name,
         timezone=str(app_sec.get("timezone", "Europe/Istanbul")),
         theme=str(app_sec.get("theme", "crimson-lab")),
         wake_words=wake_words,
         persona=persona,
-        host=os.getenv("GECE_LENA_HOST", str(srv_sec.get("host", "0.0.0.0"))),
-        port=int(os.getenv("GECE_LENA_PORT", srv_sec.get("port", 8787))),
+        host=os.getenv("RIVEN_HOST") or os.getenv("GECE_LENA_HOST") or str(srv_sec.get("host", "0.0.0.0")),
+        port=int(os.getenv("RIVEN_PORT") or os.getenv("GECE_LENA_PORT") or srv_sec.get("port", 8787)),
         cors_origins=list(cors_origins),
         api_token=raw_token,
         using_default_token=using_default_token,
@@ -255,7 +266,7 @@ def load_config(
         receipts_dir=_resolve_path(raw_receipts),
         obsidian_vault_path=vault_path,
         obsidian_watch_enabled=_parse_bool(
-            os.getenv("GECE_LENA_OBSIDIAN_WATCH"),
+            os.getenv("RIVEN_OBSIDIAN_WATCH") or os.getenv("GECE_LENA_OBSIDIAN_WATCH"),
             _parse_bool(obs_sec.get("watch_enabled", False)),
         ),
         obsidian_auto_sync=_parse_bool(obs_sec.get("auto_sync_on_startup", True), True),

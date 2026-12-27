@@ -1,4 +1,4 @@
-"""Gece Lena API istek/yanıt Pydantic v2 şemaları."""
+"""Riven API istek/yanıt Pydantic v2 şemaları."""
 
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ class VoiceSpeakRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=2000)
 
 
-# === Sohbet (Gece Lena Chat Engine) ===
+# === Sohbet (Riven Chat Engine) ===
 class ChatMessageRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=4000)
     speak_reply: bool = False

@@ -3,7 +3,7 @@ title: Kişisel Tercihler
 subject: tercihler
 updated: YYYY-MM-DD
 tags:
-  - gece-lena
+  - riven
   - profil
   - tercihler
 ---
@@ -11,7 +11,7 @@ tags:
 # Kişisel Tercihler
 
 > [!NOTE]
-> Bu dosya **Gece Lena** tarafından zaman damgalı **Aktif Gerçekler** tablosuyla eşzamanlı tutulur.
+> Bu dosya **Riven** tarafından zaman damgalı **Aktif Gerçekler** tablosuyla eşzamanlı tutulur.
 > Bir tercih değiştiğinde (ör. *"Artık X değil Y"*), eski karar `superseded` olarak arşivlenir ve bu not güncellenir.
 
 ## İçecek ve Kahve
@@ -31,7 +31,7 @@ tags:
 - **Tercih Edilen Türler:** [doldurulacak]
 
 ## Asistan İletişim Tarzı
-- **Asistan:** Gece Lena (`Gece`, `Lena`, `Gece Lena`)
+- **Asistan:** Riven (`Riven`, `Hey Riven`)
 - **Dil:** Türkçe (sıcak, samimi, zeki)
 - **Yanıt Uzunluğu:** Kısa, net, doğrudan
 - **Sesli Yanıt (TTS):** [açık / kapalı]

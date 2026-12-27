@@ -1,4 +1,4 @@
-"""Gece Lena Windows kontrol modulleri."""
+"""Riven Windows kontrol modulleri."""
 
 from .launcher import SUPPORTED_APPS, launch_app
 from .screenshot import capture_screen

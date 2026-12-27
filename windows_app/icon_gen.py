@@ -1,4 +1,4 @@
-"""Pillow ile Gece Lena resmi uygulama ikonu (icon.jpeg / assets/gece_lena_logo.png) .ico ureticisi."""
+"""Pillow ile Riven resmi uygulama ikonu (assets/riven_logo.png / icon.jpeg) .ico ureticisi."""
 
 from __future__ import annotations
 
@@ -7,8 +7,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_ICON_PATH = Path(__file__).resolve().parent / "assets" / "gece_lena_icon.ico"
+DEFAULT_ICON_PATH = Path(__file__).resolve().parent / "assets" / "riven_icon.ico"
 DEFAULT_SOURCE_CANDIDATES: tuple[Path, ...] = (
+    PROJECT_ROOT / "assets" / "riven_logo.png",
     PROJECT_ROOT / "assets" / "gece_lena_logo.png",
     PROJECT_ROOT / "icon.jpeg",
 )
@@ -70,7 +71,7 @@ def generate_icon(
     source_path: str | Path | None = None,
     corner_radius_ratio: float = 0.18,
 ) -> Path:
-    """Coklu cozunurluklu (16, 24, 32, 48, 64, 128, 256) gece_lena_icon.ico dosyasini olusturur."""
+    """Coklu cozunurluklu (16, 24, 32, 48, 64, 128, 256) riven_icon.ico dosyasini olusturur."""
     target = Path(output_path)
     target.parent.mkdir(parents=True, exist_ok=True)
     src = Path(source_path) if source_path is not None else _resolve_default_source()
@@ -86,4 +87,4 @@ def generate_icon(
 
 if __name__ == "__main__":
     path = generate_icon()
-    print(f"Gece Lena ikonu olusturuldu: {path}")
+    print(f"Riven ikonu olusturuldu: {path}")

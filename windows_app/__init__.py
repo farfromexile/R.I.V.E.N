@@ -1,4 +1,4 @@
-"""Gece Lena Windows sistem tepsisi ve native Flutter baslatici paketi."""
+"""Riven Windows sistem tepsisi ve native Flutter baslatici paketi."""
 
 from .autostart import (
     disable_autostart,

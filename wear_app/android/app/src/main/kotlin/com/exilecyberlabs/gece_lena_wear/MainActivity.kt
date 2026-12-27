@@ -36,7 +36,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         private const val CHANNEL_NAME = "com.exilecyberlabs.gece_lena_wear/health"
         private const val ROTARY_CHANNEL_NAME = "com.exilecyberlabs.gece_lena_wear/rotary"
         private const val PERM_READ_HEART_RATE = "android.permission.health.READ_HEART_RATE"
-        private const val LOG_TAG = "GeceLenaHR"
+        private const val LOG_TAG = "RivenHR"
         private const val REQUEST_CODE_BODY_SENSORS = 4108
         private const val SAMPLE_INTERVAL_MS = 60_000L
         private const val ONE_SHOT_TIMEOUT_MS = 15_000L

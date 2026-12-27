@@ -27,7 +27,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1360, 840);
-  if (!window.Create(L"Gece Lena — Exile Cyber Labs", origin, size)) {
+  if (!window.Create(L"Riven — Exile Cyber Labs", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

@@ -118,10 +118,10 @@ class TTSService:
                 "$tr = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like 'tr*' } | Select-Object -First 1; "
                 "if ($tr) { $s.SelectVoice($tr.VoiceInfo.Name) }; "
                 f"$s.Rate = {self.rate}; "
-                "$s.Speak($env:GECE_LENA_TTS_TEXT)"
+                "$s.Speak($env:RIVEN_TTS_TEXT)"
             )
             env = os.environ.copy()
-            env["GECE_LENA_TTS_TEXT"] = cleaned
+            env["RIVEN_TTS_TEXT"] = cleaned
             try:
                 if async_mode:
                     self._sapi_proc = subprocess.Popen(

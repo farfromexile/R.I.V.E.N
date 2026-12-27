@@ -1,4 +1,4 @@
-"""Gece Lena v0.4.0 uçtan uca, Native Flutter (Windows/Android/Wear OS) ve birim testleri."""
+"""Riven v0.8.0 uçtan uca, Native Flutter (Windows/Android/Wear OS) ve birim testleri."""
 
 from __future__ import annotations
 
@@ -11,11 +11,11 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from backend.config_loader import AppConfig
+from backend.config_loader import AppConfig, load_config
 from backend.main import create_app
 from backend.models.state import AppState
 from memory.active_facts import ActiveFactsStore
-from memory.db import GeceLenaDB
+from memory.db import GeceLenaDB, RivenDB
 from memory.expense_tracker import ExpenseTracker
 from memory.obsidian_sync import ObsidianSync
 from voice.wakeword import DEFAULT_WAKE_WORDS
@@ -23,25 +23,25 @@ from windows_control.launcher import SUPPORTED_APPS, launch_app
 from windows_control.screenshot import capture_screen
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-TEST_TOKEN = "test-gece-lena-secret-token"
+TEST_TOKEN = "test-riven-secret-token"
 
 
 @pytest.fixture()
 def isolated_env(tmp_path: Path):
     """Üretim verilerine dokunmayan izole AppConfig + AppState + TestClient üretir."""
-    db_path = tmp_path / "test_gece_lena.db"
+    db_path = tmp_path / "test_riven.db"
     receipts_dir = tmp_path / "receipts"
     vault_dir = tmp_path / "obsidian_vault"
     vault_dir.mkdir(parents=True, exist_ok=True)
 
     cfg = AppConfig(
-        app_name="Gece Lena",
-        version="0.4.0",
+        app_name="Riven",
+        version="0.8.0",
         env="development",
         theme="crimson-lab",
-        wake_words=["gece", "lena", "gece lena"],
+        wake_words=["riven", "hey riven"],
         persona={
-            "name": "Gece Lena",
+            "name": "Riven",
             "role": "daughter",
             "user_call": "Nihat",
             "user_names": ["Nihat", "Burak"],
@@ -69,7 +69,7 @@ def auth_headers() -> dict[str, str]:
 
 
 # ---------------------------------------------------------------------------
-# a) Sağlık ucu ve Bearer token koruması
+# a) Sağlık ucu, canlı config.yaml ve Bearer token koruması
 # ---------------------------------------------------------------------------
 def test_healthz_and_auth_protection(isolated_env) -> None:
     client, _state, _cfg, _vault = isolated_env
@@ -78,7 +78,7 @@ def test_healthz_and_auth_protection(isolated_env) -> None:
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
-    assert body["app"] == "Gece Lena"
+    assert body["app"] == "Riven"
 
     unauth = client.get("/api/stats")
     assert unauth.status_code == 401
@@ -86,12 +86,26 @@ def test_healthz_and_auth_protection(isolated_env) -> None:
     bad_auth = client.get("/api/stats", headers={"Authorization": "Bearer wrong-token"})
     assert bad_auth.status_code == 401
 
+    # Gerçek proje config.yaml -> Riven, riven.db, wake_words, Nihat/Burak
+    real_cfg = load_config(PROJECT_ROOT / "config.yaml")
+    assert real_cfg.app_name == "Riven"
+    assert real_cfg.version == "0.8.0"
+    assert real_cfg.db_path.name == "riven.db"
+    assert [w.lower() for w in real_cfg.wake_words] == ["riven", "hey riven"]
+    assert real_cfg.persona["name"] == "Riven"
+    assert real_cfg.persona["role"] == "daughter"
+    assert real_cfg.persona["user_call"] == "Nihat"
+    assert "Nihat" in real_cfg.persona["user_names"]
+    assert "Burak" in real_cfg.persona["user_names"]
+    assert "baba" not in str(real_cfg.persona).lower()
+
 
 # ---------------------------------------------------------------------------
-# b) Aktif Gerçekler DB + Gece Lena kişilik bağlamı (Nihat / Burak)
+# b) Aktif Gerçekler DB + Riven kişilik bağlamı (Nihat / Burak)
 # ---------------------------------------------------------------------------
 def test_active_facts_opinion_change(tmp_path: Path) -> None:
-    db = GeceLenaDB(tmp_path / "facts.db")
+    assert GeceLenaDB is RivenDB
+    db = RivenDB(tmp_path / "facts.db")
     store = ActiveFactsStore(db)
 
     initial = store.set_fact(
@@ -133,7 +147,8 @@ def test_active_facts_opinion_change(tmp_path: Path) -> None:
     assert history[1]["value"] == "zümrüt yeşili"
 
     prompt_ctx = store.build_prompt_context(subject="oda")
-    assert "Gece Lena" in prompt_ctx
+    assert "Riven" in prompt_ctx
+    assert "Gece Lena" not in prompt_ctx
     assert "Nihat" in prompt_ctx
     assert "Burak" in prompt_ctx
     assert "baba" not in prompt_ctx.lower()
@@ -146,7 +161,7 @@ def test_active_facts_opinion_change(tmp_path: Path) -> None:
 # c) ObsidianSync: geçici klasörde .md yazma, sync_once ve FTS5 arama
 # ---------------------------------------------------------------------------
 def test_obsidian_sync_and_fts5_search(tmp_path: Path) -> None:
-    db = GeceLenaDB(tmp_path / "obsidian.db")
+    db = RivenDB(tmp_path / "obsidian.db")
     assert db.fts_enabled is True
 
     vault = tmp_path / "vault"
@@ -162,8 +177,8 @@ def test_obsidian_sync_and_fts5_search(tmp_path: Path) -> None:
         index_immediately=False,
     )
     sync.write_note(
-        "projeler/gece-lena.md",
-        "# Gece Lena Asistan\nRTX 3060 üzerinde lokal ses ve SQLite FTS5 hafıza kullanır.\n",
+        "projeler/riven.md",
+        "# Riven Asistan\nRTX 3060 üzerinde lokal ses ve SQLite FTS5 hafıza kullanır.\n",
         index_immediately=False,
     )
 
@@ -183,7 +198,7 @@ def test_obsidian_sync_and_fts5_search(tmp_path: Path) -> None:
 
     results_fts = sync.search_notes("FTS5", limit=5)
     assert len(results_fts) >= 1
-    assert results_fts[0]["path"] == "projeler/gece-lena.md"
+    assert results_fts[0]["path"] == "projeler/riven.md"
 
     with db.connection() as conn:
         fts_count = conn.execute("SELECT COUNT(*) FROM notes_fts").fetchone()[0]
@@ -196,7 +211,7 @@ def test_obsidian_sync_and_fts5_search(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 def test_expense_tracker_sql_totals_and_categories(tmp_path: Path) -> None:
     db_path = tmp_path / "expenses.db"
-    db = GeceLenaDB(db_path)
+    db = RivenDB(db_path)
     tracker = ExpenseTracker(db)
 
     tracker.add_expense(
@@ -302,7 +317,7 @@ def test_api_e2e_endpoints(isolated_env, auth_headers: dict[str, str]) -> None:
     launch_resp = client.post(
         "/api/commands/launch",
         headers=auth_headers,
-        json={"app_name": "youtube", "query": "gece lena", "dry_run": True},
+        json={"app_name": "youtube", "query": "riven", "dry_run": True},
     )
     assert launch_resp.status_code == 200
     launch_body = launch_resp.json()
@@ -427,7 +442,7 @@ def test_native_flutter_api_and_bootstrap(isolated_env) -> None:
     assert home.status_code == 200
     home_body = home.json()
     assert home_body["status"] == "ok"
-    assert home_body["app"] == "Gece Lena"
+    assert home_body["app"] == "Riven"
     assert home_body["ui"] == "native-flutter"
     assert home_body["theme"] == "crimson-lab"
 
@@ -436,10 +451,9 @@ def test_native_flutter_api_and_bootstrap(isolated_env) -> None:
     assert boot.status_code == 200
     boot_body = boot.json()
     assert boot_body["token"] == TEST_TOKEN
-    assert boot_body["app_name"] == "Gece Lena"
+    assert boot_body["app_name"] == "Riven"
     assert boot_body["theme"] == "crimson-lab"
-    assert "gece" in boot_body["wake_words"]
-    assert "lena" in boot_body["wake_words"]
+    assert [w.lower() for w in boot_body["wake_words"]] == ["riven", "hey riven"]
     assert "Nihat" in boot_body["persona"]["user_names"]
     assert "Burak" in boot_body["persona"]["user_names"]
     assert boot_body["persona"]["user_call"] == "Nihat"
@@ -451,33 +465,35 @@ def test_native_flutter_api_and_bootstrap(isolated_env) -> None:
     )
     assert remote_boot.status_code == 403
 
-    # DESIGN.md: Crimson Lab + Native Flutter + Nihat/Burak (yasaklı hitap yok)
+    # DESIGN.md: Crimson Lab + Riven + Native Flutter + Nihat/Burak (Gece Lena ve yasaklı hitap yok)
     design_md = PROJECT_ROOT / "DESIGN.md"
     assert design_md.is_file()
     design_text = design_md.read_text(encoding="utf-8")
-    for token in ("#09080A", "#F25C7A", "#C8EB78", "Gece Lena", "Flutter", "Nihat", "Burak"):
+    for token in ("#09080A", "#F25C7A", "#C8EB78", "Riven", "Flutter", "Nihat", "Burak"):
         assert token in design_text, f"DESIGN.md içinde eksik token: {token}"
+    assert "gece lena" not in design_text.lower()
     assert "baba" not in design_text.lower()
 
 
 # ---------------------------------------------------------------------------
-# h) Flutter Windows Release (.exe), Wear OS APK, ikonlar ve varlıklar
+# h) Flutter Windows Release (riven.exe), Android/Wear OS APK, ikonlar ve varlıklar
 # ---------------------------------------------------------------------------
 def test_flutter_artifacts_and_wear_manifest() -> None:
-    # Windows native Release .exe (PE/MZ başlığı)
+    # Windows native Release riven.exe (PE/MZ başlığı)
     exe_path = (
-        PROJECT_ROOT / "flutter_app" / "build" / "windows" / "x64" / "runner" / "Release" / "gece_lena.exe"
+        PROJECT_ROOT / "flutter_app" / "build" / "windows" / "x64" / "runner" / "Release" / "riven.exe"
     )
-    assert exe_path.is_file(), f"Flutter Windows Release .exe eksik: {exe_path}"
+    assert exe_path.is_file(), f"Flutter Windows Release riven.exe eksik: {exe_path}"
     exe_bytes = exe_path.read_bytes()
     assert len(exe_bytes) > 50_000
     assert exe_bytes[:2] == b"MZ"
 
-    # Temizlenmiş şeffaf beyaz ECL logosu ve kare Gece Lena amblemi
+    # Temizlenmiş şeffaf beyaz ECL logosu ve kare Riven amblemi
     ecl_path = PROJECT_ROOT / "flutter_app" / "assets" / "images" / "ecl_logo_white.png"
-    emblem_path = PROJECT_ROOT / "flutter_app" / "assets" / "images" / "gece_lena_emblem.png"
+    emblem_path = PROJECT_ROOT / "flutter_app" / "assets" / "images" / "riven_emblem.png"
     assert ecl_path.is_file()
     assert emblem_path.is_file()
+    assert not (PROJECT_ROOT / "flutter_app" / "assets" / "images" / "gece_lena_emblem.png").exists()
     with Image.open(ecl_path) as ecl_img:
         assert ecl_img.mode == "RGBA"
         alpha_extrema = ecl_img.getchannel("A").getextrema()
@@ -485,37 +501,59 @@ def test_flutter_artifacts_and_wear_manifest() -> None:
     with Image.open(emblem_path) as emb_img:
         assert emb_img.width == emb_img.height and emb_img.width >= 256
 
-    # Wear OS APK (release veya debug) & manifest
-    apk_release = PROJECT_ROOT / "wear_app" / "build" / "app" / "outputs" / "flutter-apk" / "app-release.apk"
-    apk_debug = PROJECT_ROOT / "wear_app" / "build" / "app" / "outputs" / "flutter-apk" / "app-debug.apk"
-    apk_path = apk_release if apk_release.is_file() else apk_debug
-    assert apk_path.is_file(), f"Wear OS APK eksik: {apk_release} / {apk_debug}"
-    assert apk_path.stat().st_size > 1_000_000
+    # Android Mobil APK (release)
+    mobile_apk = PROJECT_ROOT / "flutter_app" / "build" / "app" / "outputs" / "flutter-apk" / "app-release.apk"
+    assert mobile_apk.is_file(), f"Android Mobil Release APK eksik: {mobile_apk}"
+    assert mobile_apk.stat().st_size > 1_000_000
+
+    # Wear OS APK (release) & manifest
+    wear_apk = PROJECT_ROOT / "wear_app" / "build" / "app" / "outputs" / "flutter-apk" / "app-release.apk"
+    assert wear_apk.is_file(), f"Wear OS Release APK eksik: {wear_apk}"
+    assert wear_apk.stat().st_size > 1_000_000
 
     manifest_path = PROJECT_ROOT / "wear_app" / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
     manifest_text = manifest_path.read_text(encoding="utf-8")
+    assert 'android:label="Riven"' in manifest_text
     assert "android.hardware.type.watch" in manifest_text
     assert "com.google.android.wearable.standalone" in manifest_text
     assert "BODY_SENSORS" in manifest_text
 
     # İkon ve yeniden adlandırma kontrolleri
-    ico_path = PROJECT_ROOT / "windows_app" / "assets" / "gece_lena_icon.ico"
+    ico_path = PROJECT_ROOT / "windows_app" / "assets" / "riven_icon.ico"
     assert ico_path.is_file()
     with Image.open(ico_path) as img:
         assert img.format == "ICO"
         assert img.width >= 16 and img.height >= 16
         assert len(img.info.get("sizes", set())) >= 1
 
+    flutter_ico = PROJECT_ROOT / "flutter_app" / "assets" / "icons" / "riven_icon.ico"
+    assert flutter_ico.is_file()
+    assert not (PROJECT_ROOT / "windows_app" / "assets" / "gece_lena_icon.ico").exists()
     assert not (PROJECT_ROOT / "windows_app" / "assets" / "fiyakali_icon.ico").exists()
+    assert not (PROJECT_ROOT / "flutter_app" / "assets" / "icons" / "gece_lena_icon.ico").exists()
     assert not (PROJECT_ROOT / "start_fiyakali.bat").exists()
+    assert not (PROJECT_ROOT / "start_gece_lena.bat").exists()
     assert not (PROJECT_ROOT / "docs" / "FIYAKALI_PROJE.md").exists()
+    assert not (PROJECT_ROOT / "docs" / "GECE_LENA_PROJE.md").exists()
     assert not (PROJECT_ROOT / "obsidian_templates" / "Fiyakali").exists()
+    assert not (PROJECT_ROOT / "obsidian_templates" / "GeceLena").exists()
+    assert not (PROJECT_ROOT / "tests" / "test_gece_lena.py").exists()
 
-    assert (PROJECT_ROOT / "start_gece_lena.bat").is_file()
-    assert (PROJECT_ROOT / "docs" / "GECE_LENA_PROJE.md").is_file()
-    assert (PROJECT_ROOT / "obsidian_templates" / "GeceLena" / "profil" / "gece-lena-kisilik.md").is_file()
+    assert (PROJECT_ROOT / "start_riven.bat").is_file()
+    assert (PROJECT_ROOT / "docs" / "RIVEN_PROJE.md").is_file()
+    assert (PROJECT_ROOT / "obsidian_templates" / "Riven" / "profil" / "riven-kisilik.md").is_file()
+
+    # Riven üretim DB mevcut olmalı ve eski veriler (ör. 83 BPM nabız) korunmalı
+    riven_db = PROJECT_ROOT / "memory" / "data" / "riven.db"
+    assert riven_db.is_file()
+    with sqlite3.connect(riven_db) as conn:
+        hr_rows = conn.execute("SELECT bpm FROM heart_rates").fetchall()
+        assert len(hr_rows) >= 1
+        assert any(r[0] == 83 for r in hr_rows), "Mevcut 83 BPM nabız kaydı riven.db içinde korunmalı!"
+
     lowered_ww = [w.lower() for w in DEFAULT_WAKE_WORDS]
-    assert "gece" in lowered_ww and "lena" in lowered_ww and "gece lena" in lowered_ww
+    assert "riven" in lowered_ww and "hey riven" in lowered_ww
+    assert "gece" not in lowered_ww and "lena" not in lowered_ww and "gece lena" not in lowered_ww
 
 
 # ---------------------------------------------------------------------------
@@ -543,7 +581,7 @@ def test_voice_status_and_obsidian_sync_endpoints(
     assert "mic_name" in vs_body
 
     # /api/memory/obsidian/sync (izole geçici kasada)
-    (vault_dir / "not1.md").write_text("# Not 1\nGece Lena FTS5 testi.\n", encoding="utf-8")
+    (vault_dir / "not1.md").write_text("# Not 1\nRiven FTS5 testi.\n", encoding="utf-8")
     (vault_dir / "not2.md").write_text("# Not 2\nCrimson Lab notu.\n", encoding="utf-8")
 
     sync1 = client.post("/api/memory/obsidian/sync", headers=auth_headers)
@@ -565,7 +603,7 @@ def test_voice_status_and_obsidian_sync_endpoints(
 
 
 # ---------------------------------------------------------------------------
-# j) v0.6.0: Gece Lena sohbet beyni (/api/chat & /api/chat/history)
+# j) v0.6.0: Riven sohbet beyni (/api/chat & /api/chat/history)
 # ---------------------------------------------------------------------------
 def test_chat_brain_actions_and_history(
     isolated_env, auth_headers: dict[str, str]
@@ -587,6 +625,7 @@ def test_chat_brain_actions_and_history(
     assert b_exp["ok"] is True
     assert isinstance(b_exp["reply"], str) and b_exp["reply"]
     assert "baba" not in b_exp["reply"].lower()
+    assert "gece lena" not in b_exp["reply"].lower()
     assert any(a["tool"] == "expense_add" and a["ok"] is True for a in b_exp["actions"])
 
     expenses = state.expense_tracker.list_expenses(limit=10)
@@ -604,6 +643,7 @@ def test_chat_brain_actions_and_history(
     b_oc = r_oc.json()
     assert b_oc["ok"] is True
     assert "baba" not in b_oc["reply"].lower()
+    assert "gece lena" not in b_oc["reply"].lower()
     assert any(a["tool"] == "opinion_change" and a["ok"] is True for a in b_oc["actions"])
 
     active = state.active_facts.get_active_facts(subject="tercihler")
@@ -654,7 +694,7 @@ def test_chat_spotify_intents_and_screen_answer(
         def describe_screenshot(self, image_bytes: bytes, question: str = "") -> dict:
             return {
                 "ok": True,
-                "answer": "Ekranda Crimson Lab kodu ve Gece Lena terminali açık.",
+                "answer": "Ekranda Crimson Lab kodu ve Riven terminali açık.",
             }
 
         def generate_text(self, *_args, **_kwargs) -> dict:
@@ -695,16 +735,16 @@ def test_chat_spotify_intents_and_screen_answer(
     assert "Crimson Lab kodu" in scr_actions[0]["summary"]
     assert "Crimson Lab kodu" in scr_body["reply"]
     assert "baba" not in scr_body["reply"].lower()
+    assert "gece lena" not in scr_body["reply"].lower()
 
 
 # ---------------------------------------------------------------------------
-# l) v0.7.0: Resmi Gece Lena karakter avatarları (S:\GeceLena)
+# l) v0.8.0: Resmi Riven karakter avatarları (S:\GeceLena)
 # ---------------------------------------------------------------------------
-def test_gece_lena_character_avatars() -> None:
+def test_riven_character_avatars() -> None:
     expected_avatars = [
-        (PROJECT_ROOT / "assets" / "gece_lena_avatar.png", 1024),
-        (PROJECT_ROOT / "flutter_app" / "assets" / "images" / "gece_lena_avatar.png", 768),
-        (PROJECT_ROOT / "wear_app" / "assets" / "images" / "gece_lena_avatar.png", 256),
+        (PROJECT_ROOT / "flutter_app" / "assets" / "images" / "riven_avatar.png", 768),
+        (PROJECT_ROOT / "wear_app" / "assets" / "images" / "riven_avatar.png", 256),
     ]
     for avatar_path, expected_size in expected_avatars:
         assert avatar_path.is_file(), f"Karakter avatarı eksik: {avatar_path}"
@@ -714,7 +754,35 @@ def test_gece_lena_character_avatars() -> None:
             assert img.width == expected_size and img.height == expected_size
             alpha_min, alpha_max = img.getchannel("A").getextrema()
             assert alpha_min == 0 and alpha_max == 255
+    assert not (PROJECT_ROOT / "flutter_app" / "assets" / "images" / "gece_lena_avatar.png").exists()
+    assert not (PROJECT_ROOT / "wear_app" / "assets" / "images" / "gece_lena_avatar.png").exists()
 
 
-
-
+# ---------------------------------------------------------------------------
+# m) v0.8.0: Aktif UI / metin dosyalarında sıfır "Gece Lena" kalıntısı
+# ---------------------------------------------------------------------------
+def test_zero_active_gece_lena_ui_remnants() -> None:
+    active_ui_files = [
+        PROJECT_ROOT / "DESIGN.md",
+        PROJECT_ROOT / "config.yaml",
+        PROJECT_ROOT / ".env.example",
+        PROJECT_ROOT / "obsidian_templates" / "Riven" / "profil" / "riven-kisilik.md",
+        PROJECT_ROOT / "flutter_app" / "lib" / "main.dart",
+        PROJECT_ROOT / "flutter_app" / "lib" / "screens" / "chat_screen.dart",
+        PROJECT_ROOT / "flutter_app" / "lib" / "widgets" / "main_shell.dart",
+        PROJECT_ROOT / "flutter_app" / "lib" / "services" / "tray_service.dart",
+        PROJECT_ROOT / "flutter_app" / "lib" / "screens" / "command_center_screen.dart",
+        PROJECT_ROOT / "flutter_app" / "lib" / "screens" / "expenses_screen.dart",
+        PROJECT_ROOT / "flutter_app" / "lib" / "screens" / "integrations_screen.dart",
+        PROJECT_ROOT / "flutter_app" / "lib" / "screens" / "memory_screen.dart",
+        PROJECT_ROOT / "flutter_app" / "lib" / "screens" / "screen_voice_screen.dart",
+        PROJECT_ROOT / "flutter_app" / "windows" / "runner" / "Runner.rc",
+        PROJECT_ROOT / "flutter_app" / "android" / "app" / "src" / "main" / "AndroidManifest.xml",
+        PROJECT_ROOT / "wear_app" / "lib" / "main.dart",
+        PROJECT_ROOT / "wear_app" / "android" / "app" / "src" / "main" / "AndroidManifest.xml",
+    ]
+    for path in active_ui_files:
+        assert path.is_file(), f"Dosya bulunamadı: {path}"
+        text = path.read_text(encoding="utf-8")
+        assert "gece lena" not in text.lower(), f"Aktif dosyada 'Gece Lena' kalıntısı: {path}"
+        assert "baba" not in text.lower(), f"Aktif dosyada yasaklı hitap ('baba'): {path}"

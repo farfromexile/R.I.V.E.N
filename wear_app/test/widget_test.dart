@@ -144,8 +144,8 @@ void main() {
       );
 
       await tester.pumpWidget(
-        GeceLenaWearApp(
-          apiClient: GeceLenaApiClient(httpClient: mockClient),
+        RivenWearApp(
+          apiClient: RivenApiClient(httpClient: mockClient),
           healthChannel: fakeHealth,
           settingsStore: fakeStore,
           enableAutoTimers: false,
@@ -237,8 +237,8 @@ void main() {
       });
 
       await tester.pumpWidget(
-        GeceLenaWearApp(
-          apiClient: GeceLenaApiClient(httpClient: mockClient),
+        RivenWearApp(
+          apiClient: RivenApiClient(httpClient: mockClient),
           healthChannel: _FakeHealthChannel(
             const HeartRateReading(
               ok: true,

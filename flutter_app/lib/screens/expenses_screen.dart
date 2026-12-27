@@ -8,7 +8,7 @@ import '../theme/crimson_theme.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key, required this.api});
-  final GeceLenaApiClient api;
+  final RivenApiClient api;
 
   @override
   State<ExpensesScreen> createState() => _ExpensesScreenState();

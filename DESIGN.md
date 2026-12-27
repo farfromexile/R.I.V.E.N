@@ -1,6 +1,6 @@
-# DESIGN.md — Gece Lena %100 Native Flutter Komuta Merkezi (Crimson Lab)
+# DESIGN.md — Riven %100 Native Flutter Komuta Merkezi (Crimson Lab)
 
-> **Marka Çatısı:** Exile Cyber Labs (ECL) · **Asistan:** Gece Lena · **Tema:** Palet 2 — Crimson Lab  
+> **Marka Çatısı:** Exile Cyber Labs (ECL) · **Asistan:** Riven · **Tema:** Palet 2 — Crimson Lab  
 > **Platformlar:** Windows Desktop (`flutter_app/`) · Android Mobil (`flutter_app/`) · Samsung Galaxy Watch8 Classic / Wear OS (`wear_app/`)  
 > **Dil:** %100 Türkçe arayüz, sıfır webview / sıfır tarayıcı bağımlılığı, saf Flutter + Material 3 Dark
 
@@ -9,7 +9,7 @@
 ## 1. Tasarım Yönü, Kimlik ve Kişilik
 
 **Editorial Telemetry Workbench.**  
-**Gece Lena**, kullanıcının *"kızım"* sıcaklığı ve sadakatiyle iletişim kurduğu; zeki, doğal Türkçe konuşan kişisel asistanıdır. Hitap / uyandırma kelimeleri **`Gece`**, **`Lena`** ve **`Gece Lena`** olarak tanımlıdır. Asistan kullanıcıya **`Nihat`** veya **`Burak`** diye hitap eder (eski hitap biçimi tamamen kaldırılmıştır).
+**Riven**, kullanıcının *"kızım"* sıcaklığı ve sadakatiyle iletişim kurduğu; zeki, doğal Türkçe konuşan kişisel asistanıdır. Hitap / uyandırma kelimeleri **`Riven`** ve **`Hey Riven`** olarak tanımlıdır. Asistan kullanıcıya **`Nihat`** veya **`Burak`** diye hitap eder (eski hitap biçimi tamamen kaldırılmıştır).
 
 Ucuz "AI dashboard" şablonları ve mor gradyanlı jenerik kartlar yerine; karanlık kömür zemin üzerinde 1px keskin yapısal çizgilerle ayrılmış, laboratuvar hassasiyetinde ama sesi ve metin dili sıcak bir native komuta merkezi hedeflenir.
 
@@ -60,26 +60,27 @@ Tüm metinler Türkçe karakter (`ğ, ü, ş, ı, İ, ö, ç`) desteği yüksek 
 
 - **Geniş Ekran (Windows Desktop, `>= 900px`):**
   - Sabit `236px` sol navigasyon rayı (`#131115`, sağda `1px solid #312B36`).
-    - Üstte: `gece_lena_emblem.png` + **GECE LENA** kelime markası.
-    - Ortada: 6 ana sekme (`Gece Lena`, `Komuta Merkezi`, `Ekran & Dikte`, `Hafıza & Obsidian`, `Harcama & Dekont`, `Araştırma, Blog & ADB`).
+    - Üstte: `riven_emblem.png` + **RIVEN** kelime markası.
+    - Ortada: 6 ana sekme (`Riven`, `Komuta Merkezi`, `Ekran & Dikte`, `Hafıza & Obsidian`, `Harcama & Dekont`, `Araştırma, Blog & ADB`).
     - Altta: Canlı WebSocket bağlantı durumu + **%100 şeffaf beyaz** `ecl_logo_white.png` + `EXILE CYBER LABS`.
-  - Pencere `X` tuşuna basıldığında kapanmaz (`window_manager` `setPreventClose(true)`), **Windows sistem tepsisine gizlenir** (`tray_manager`).
+  - Pencere `X` tuşuna basıldığında kapanmaz (`window_manager 0.7.2` `WindowCloseRequestedEvent` + `event.request.cancel()`), **Windows sistem tepsisine gizlenir** (`tray_manager 0.9.2`).
+  - Windows erişilebilirlik çökmesine (`0xc0000005`) karşı `ExcludeSemantics` ve `WM_GETOBJECT` korumaları etkindir.
 - **Dar Ekran (Android Mobil, `< 900px`):**
   - Yatay kaydırılabilir taşmasız alt sekme çubuğuyla 6 sekmeye tek başparmakla hızlı geçiş.
   - Tailscale / LAN URL ve Bearer token `SharedPreferences` üzerinde kalıcı olarak saklanır.
 - **Galaxy Watch8 Classic (Wear OS, `wear_app/`):**
-  - `#000000` / `#09080A` AMOLED yuvarlak ekrana özel 3 kompakt sayfa (`PageView`): Nabız & otomatik 60sn gönderim, PC telemetri özeti, tek dokunuş ışık/Spotify/SS komutları.
-- **Üst Bağlam Çubuğu:** `Gece, Lena, Gece Lena · Merhaba Nihat, hazırım` karşılama rozeti ve hızlı yenileme/bağlantı durumu.
+  - `#000000` / `#09080A` AMOLED yuvarlak ekrana özel 3 kompakt sayfa (`PageView`): Nabız & otomatik 60sn gönderim (`READ_HEART_RATE`), PC telemetri özeti, tek dokunuş ışık/Spotify/SS komutları. Fiziksel döner çerçeve (`SOURCE_ROTARY_ENCODER`) ile sayfa geçişi desteklenir.
+- **Üst Bağlam Çubuğu:** `Riven · Merhaba Nihat, hazırım` (sunucu bootstrap sonrası `Riven, Hey Riven · ...`) karşılama rozeti ve hızlı yenileme/bağlantı durumu.
 - **Köşe Yarıçapları:** Keskin laboratuvar dili — ana paneller `6px`, kontroller/butonlar/inputlar `4px`, `elevation: 0`.
 
 ---
 
-## 5. Exile Cyber Labs (ECL) ve Gece Lena Marka Kuralları
+## 5. Exile Cyber Labs (ECL) ve Riven Marka Kuralları
 
 1. **ECL Logosu (`flutter_app/assets/images/ecl_logo_white.png`):** Orijinal siyah geometrik ECL ambleminden alt yazı ve dış çerçeve kırpılarak **%100 şeffaf arka plan üzerinde saf beyaz (`#FAF8F5`) RGBA PNG** olarak üretilmiştir; sol rayın en altında `EXILE CYBER LABS` etiketiyle birlikte kullanılır.
-2. **Gece Lena Amblemi (`flutter_app/assets/images/gece_lena_emblem.png`):** Resmi uygulama ikonu **`S:\GeceLena\icon.jpeg`** (Crimson Lab siber halkalı Gece Lena 1:1 portresi) olarak belirlenmiştir; merkezlenmiş `512x512` PNG olarak sol ray üstünde ve mobil başlıkta kullanılır.
-3. **Resmi Karakter Portresi (`flutter_app/assets/images/gece_lena_avatar.png`):** Kaynak `S:\GeceLena\gecelena.png` (2048×2048 şeffaf RGBA) görselinden şeffaflık korunarak optimize `768×768` RGBA olarak üretilir; siyah wolf cut saç, mercan (`#F25C7A`) kurdele fiyonk, ECL yakalı ceket ve asit yeşil (`#C8EB78`) detaylar Crimson Lab paletiyle birebir örtüşür. Sohbet üst kartında, boş sohbet karşılama ekranında, asistan balonlarında (30×30) ve üst çubuk karşılama rozetinde (22×22) kullanılır.
-4. **Uygulama İkonu (`gece_lena_icon.ico` & Android `mipmap-*`):** `S:\GeceLena\icon.jpeg` kaynağından zarif squircle yuvarlatılmış köşeli çoklu çözünürlüklü (`16–256`) `.ico` üretilerek hem `flutter_app/windows/runner/resources/app_icon.ico` (`.exe` ikonu) hem `flutter_app/assets/icons/gece_lena_icon.ico` (sistem tepsisi ikonu) olarak kullanılır; Android başlatıcı ikonları (`mipmap-mdpi..xxxhdpi`) tam kare `48–192 px` olarak üretilir.
+2. **Riven Amblemi (`flutter_app/assets/images/riven_emblem.png`):** Resmi Crimson Lab siber halkalı **Riven** 1:1 portresinden merkezlenmiş `512×512` PNG olarak sol ray üstünde ve mobil başlıkta kullanılır.
+3. **Resmi Karakter Portresi (`flutter_app/assets/images/riven_avatar.png`):** **Platin/gümüş-beyaz dik örgülü topuz & uzun yan kakül saç, kehribar/altın-ela gözler**, Crimson Lab ECL yakalı ceket, **Kore kalbi pozu** ve mercan (`#F25C7A`) / asit yeşil (`#C8EB78`) detaylarla Crimson Lab paletine uyumlu resmi **Riven** portresidir (`wear_app/assets/images/riven_avatar.png` dahil). Sohbet üst kartında, boş sohbet karşılama ekranında, asistan balonlarında (30×30) ve üst çubuk karşılama rozetinde (22×22) kullanılır.
+4. **Uygulama İkonu (`riven_icon.ico` & Android `mipmap-*`):** Resmi Riven ambleminden zarif squircle yuvarlatılmış köşeli çoklu çözünürlüklü (`16–256`) `.ico` üretilerek hem `flutter_app/windows/runner/resources/app_icon.ico` (`.exe` ikonu) hem `flutter_app/assets/icons/riven_icon.ico` (sistem tepsisi ikonu) olarak kullanılır; Android başlatıcı ikonları (`mipmap-mdpi..xxxhdpi`) tam kare `48–192 px` olarak üretilir.
 5. **Kişilik ve Hitap Dili:** Sıcak, doğal ve sadık ton korunur; hitap yalnızca **`Nihat`** veya **`Burak`** olarak kullanılır.
 
 ---

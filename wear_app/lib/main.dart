@@ -15,11 +15,11 @@ import 'widgets/round_frame.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const GeceLenaWearApp());
+  runApp(const RivenWearApp());
 }
 
-class GeceLenaWearApp extends StatelessWidget {
-  const GeceLenaWearApp({
+class RivenWearApp extends StatelessWidget {
+  const RivenWearApp({
     super.key,
     this.apiClient,
     this.healthChannel,
@@ -27,7 +27,7 @@ class GeceLenaWearApp extends StatelessWidget {
     this.enableAutoTimers = true,
   });
 
-  final GeceLenaApiClient? apiClient;
+  final RivenApiClient? apiClient;
   final HealthChannelService? healthChannel;
   final SettingsStore? settingsStore;
   final bool enableAutoTimers;
@@ -35,11 +35,11 @@ class GeceLenaWearApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Gece Lena Wear',
+      title: 'Riven Wear',
       debugShowCheckedModeBanner: false,
       theme: buildCrimsonWearTheme(),
       home: WearHomeShell(
-        apiClient: apiClient ?? GeceLenaApiClient(),
+        apiClient: apiClient ?? RivenApiClient(),
         healthChannel: healthChannel ?? HealthChannelService(),
         settingsStore: settingsStore ?? SettingsStore(),
         enableAutoTimers: enableAutoTimers,
@@ -57,7 +57,7 @@ class WearHomeShell extends StatefulWidget {
     this.enableAutoTimers = true,
   });
 
-  final GeceLenaApiClient apiClient;
+  final RivenApiClient apiClient;
   final HealthChannelService healthChannel;
   final SettingsStore settingsStore;
   final bool enableAutoTimers;

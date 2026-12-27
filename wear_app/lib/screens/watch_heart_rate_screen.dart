@@ -56,7 +56,7 @@ class WatchHeartRateScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Üst başlık: Gece Lena yuvarlak avatar (#F25C7A ince halka) + saat/hitap + PC rozeti
+                  // Üst başlık: Riven yuvarlak avatar (#F25C7A ince halka) + saat/hitap + PC rozeti
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(
@@ -75,7 +75,7 @@ class WatchHeartRateScreen extends StatelessWidget {
                           ),
                           child: ClipOval(
                             child: Image.asset(
-                              'assets/images/gece_lena_avatar.png',
+                              'assets/images/riven_avatar.png',
                               fit: BoxFit.cover,
                               alignment: Alignment.topCenter,
                               errorBuilder: (_, _, _) => const Icon(

@@ -14,21 +14,21 @@ Future<void> main() async {
   if (!kIsWeb && Platform.isWindows) {
     await TrayService.instance.ensureWindowInitialized();
   }
-  runApp(GeceLenaApp(api: GeceLenaApiClient()));
+  runApp(RivenApp(api: RivenApiClient()));
   if (!kIsWeb && Platform.isWindows) {
     unawaited(TrayService.instance.initialize());
   }
 }
 
-class GeceLenaApp extends StatefulWidget {
-  const GeceLenaApp({super.key, required this.api});
-  final GeceLenaApiClient api;
+class RivenApp extends StatefulWidget {
+  const RivenApp({super.key, required this.api});
+  final RivenApiClient api;
 
   @override
-  State<GeceLenaApp> createState() => _GeceLenaAppState();
+  State<RivenApp> createState() => _RivenAppState();
 }
 
-class _GeceLenaAppState extends State<GeceLenaApp> {
+class _RivenAppState extends State<RivenApp> {
   @override
   void dispose() {
     widget.api.dispose();
@@ -38,7 +38,7 @@ class _GeceLenaAppState extends State<GeceLenaApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Gece Lena — Exile Cyber Labs',
+      title: 'Riven — Exile Cyber Labs',
       debugShowCheckedModeBanner: false,
       theme: CrimsonTheme.dark(),
       darkTheme: CrimsonTheme.dark(),

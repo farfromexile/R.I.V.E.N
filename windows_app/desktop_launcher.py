@@ -1,4 +1,4 @@
-"""Gece Lena native Flutter Windows masaustu uygulamasi (.exe) baslaticisi."""
+"""Riven native Flutter Windows masaustu uygulamasi (.exe) baslaticisi."""
 
 from __future__ import annotations
 
@@ -18,13 +18,15 @@ def get_flutter_exe_candidates(project_root: Path | None = None) -> tuple[Path, 
     """Derlenmis native Flutter Windows calistirilabilir aday yollarini dondurur."""
     root = Path(project_root) if project_root is not None else _PROJECT_ROOT
     return (
+        root / "flutter_app" / "build" / "windows" / "x64" / "runner" / "Release" / "riven.exe",
+        root / "flutter_app" / "build" / "windows" / "x64" / "runner" / "Debug" / "riven.exe",
         root / "flutter_app" / "build" / "windows" / "x64" / "runner" / "Release" / "gece_lena.exe",
         root / "flutter_app" / "build" / "windows" / "x64" / "runner" / "Debug" / "gece_lena.exe",
     )
 
 
 def find_flutter_executable(project_root: Path | None = None) -> Path | None:
-    """Mevcut native Flutter gece_lena.exe dosyasini bulur (yoksa None)."""
+    """Mevcut native Flutter riven.exe (veya fallback gece_lena.exe) dosyasini bulur."""
     for candidate in get_flutter_exe_candidates(project_root):
         if candidate.is_file():
             return candidate
@@ -58,9 +60,9 @@ def open_desktop_window(
     project_root: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Gece Lena native Flutter masaustu uygulamasini (.exe) baslatir.
+    """Riven native Flutter masaustu uygulamasini (.exe) baslatir.
 
-    Tarayici bagimliligi yoktur; yalnizca derlenmis native gece_lena.exe acilir.
+    Tarayici bagimliligi yoktur; derlenmis native riven.exe (veya fallback gece_lena.exe) acilir.
     """
     exe_path = Path(executable) if executable is not None else find_flutter_executable(project_root)
     if exe_path is None or (not dry_run and not exe_path.is_file()):
@@ -94,7 +96,7 @@ def open_desktop_window(
 
     try:
         env = os.environ.copy()
-        env.setdefault("GECE_LENA_API_URL", url)
+        env.setdefault("RIVEN_API_URL", url)
         creationflags = 0
         if os.name == "nt":
             creationflags = (

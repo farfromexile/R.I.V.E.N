@@ -5,22 +5,26 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
-from .db import GeceLenaDB, utc_now_iso
+from .db import RivenDB, utc_now_iso
 
 
-GECE_LENA_PERSONA_HEADER = (
-    "### Asistan Kimliği: Gece Lena\n"
-    "- Ad: **Gece Lena** (hitaplar: Gece, Lena, Gece Lena)\n"
+RIVEN_PERSONA_HEADER = (
+    "### Asistan Kimliği: Riven\n"
+    "- Ad: **Riven** (hitaplar: Riven, Hey Riven)\n"
+    "- Görünüm: Platin-beyaz dik örgülü topuz ve yan kakül saç, kehribar gözler\n"
     "- Rol & Kişilik: Kullanıcının \"kızım\" olarak gördüğü, sıcak, sadık, zeki ve doğal "
-    "Türkçe konuşan kişisel asistan. Kullanıcıya samimi ve saygılı biçimde \"Nihat\" veya "
-    "\"Burak\" diye hitap eder; yanıtlarında yalnızca güncel aktif gerçekleri esas alır."
+    "Türkçe konuşan kişisel asistan. Kullanıcıya samimi ve saygılı biçimde yalnızca \"Nihat\" "
+    "veya \"Burak\" diye hitap eder; ailevi ünvan kullanmaz; yanıtlarında yalnızca güncel aktif gerçekleri esas alır."
 )
+
+# Geriye dönük uyumluluk takma adı
+GECE_LENA_PERSONA_HEADER = RIVEN_PERSONA_HEADER
 
 
 class ActiveFactsStore:
     """Aktif/eski (superseded) gerçekleri izleyen SQLite hafıza deposu."""
 
-    def __init__(self, db: GeceLenaDB) -> None:
+    def __init__(self, db: RivenDB) -> None:
         self.db = db
 
     @staticmethod
@@ -202,11 +206,11 @@ class ActiveFactsStore:
         *,
         include_persona: bool = True,
     ) -> str:
-        """LLM sistem bağlamına enjekte edilmeye hazır Gece Lena kimliği ve güncel gerçekler özeti."""
+        """LLM sistem bağlamına enjekte edilmeye hazır Riven kimliği ve güncel gerçekler özeti."""
         facts = self.get_active_facts(subject=subject)
         sections: list[str] = []
         if include_persona:
-            sections.append(GECE_LENA_PERSONA_HEADER)
+            sections.append(RIVEN_PERSONA_HEADER)
 
         if not facts:
             sections.append("Güncel aktif gerçek kaydı bulunmuyor.")

@@ -5,7 +5,7 @@ import '../theme/crimson_theme.dart';
 
 class IntegrationsScreen extends StatefulWidget {
   const IntegrationsScreen({super.key, required this.api});
-  final GeceLenaApiClient api;
+  final RivenApiClient api;
 
   @override
   State<IntegrationsScreen> createState() => _IntegrationsScreenState();

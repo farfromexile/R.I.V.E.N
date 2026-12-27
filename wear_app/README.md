@@ -1,4 +1,4 @@
-# gece_lena_wear
+# Riven Wear OS (Galaxy Watch8 Classic)
 
 A new Flutter project.
 

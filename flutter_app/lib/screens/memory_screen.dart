@@ -5,7 +5,7 @@ import '../theme/crimson_theme.dart';
 
 class MemoryScreen extends StatefulWidget {
   const MemoryScreen({super.key, required this.api});
-  final GeceLenaApiClient api;
+  final RivenApiClient api;
 
   @override
   State<MemoryScreen> createState() => _MemoryScreenState();

@@ -1,8 +1,8 @@
-"""Gece Lena penceresiz (pythonw.exe) FastAPI arka plan başlatıcısı.
+"""Riven penceresiz (pythonw.exe) FastAPI arka plan başlatıcısı.
 
 `pythonw.exe` altında `sys.stdout` ve `sys.stderr` `None` olduğu için
 uvicorn'un `isatty()` çağrısında çökmesini önlemek amacıyla çıktıları
-`%LOCALAPPDATA%\\GeceLena\\backend.log` dosyasına yönlendirir.
+`%LOCALAPPDATA%\\Riven\\backend.log` dosyasına yönlendirir.
 """
 
 from __future__ import annotations
@@ -15,14 +15,14 @@ from pathlib import Path
 
 HOST = "0.0.0.0"
 CHECK_HOST = "127.0.0.1"
-PORT = int(os.environ.get("GECE_LENA_PORT", "8787"))
+PORT = int(os.environ.get("RIVEN_PORT") or os.environ.get("GECE_LENA_PORT") or "8787")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _get_log_path() -> Path:
     local_app_data = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
-    log_dir = Path(local_app_data) / "GeceLena"
+    log_dir = Path(local_app_data) / "Riven"
     log_dir.mkdir(parents=True, exist_ok=True)
     return log_dir / "backend.log"
 
@@ -76,7 +76,7 @@ def main() -> int:
 
     stamp = _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     if _is_port_listening(CHECK_HOST, PORT):
-        print(f"[{stamp}] [Gece Lena] {CHECK_HOST}:{PORT} zaten dinleniyor; ikinci kopya açılmadı.")
+        print(f"[{stamp}] [Riven] {CHECK_HOST}:{PORT} zaten dinleniyor; ikinci kopya açılmadı.")
         log_fp.close()
         return 0
 
@@ -85,7 +85,7 @@ def main() -> int:
     if root_str not in sys.path:
         sys.path.insert(0, root_str)
 
-    print(f"[{stamp}] [Gece Lena] Backend başlatılıyor ({HOST}:{PORT}) kök={root_str}")
+    print(f"[{stamp}] [Riven] Backend başlatılıyor ({HOST}:{PORT}) kök={root_str}")
 
     try:
         import uvicorn
@@ -100,7 +100,7 @@ def main() -> int:
         )
     except Exception as exc:
         err_stamp = _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        print(f"[{err_stamp}] [Gece Lena] KRİTİK HATA: {exc!r}")
+        print(f"[{err_stamp}] [Riven] KRİTİK HATA: {exc!r}")
         log_fp.close()
         return 1
 

@@ -181,7 +181,7 @@ class CommandRouter:
                 if action == "publish":
                     result = await asyncio.to_thread(
                         client.publish_post,
-                        title or "Gece Lena Güncellemesi",
+                        title or "Riven Güncellemesi",
                         body or "",
                         category,
                         publish,

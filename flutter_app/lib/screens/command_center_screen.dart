@@ -5,7 +5,7 @@ import '../theme/crimson_theme.dart';
 
 class CommandCenterScreen extends StatefulWidget {
   const CommandCenterScreen({super.key, required this.api});
-  final GeceLenaApiClient api;
+  final RivenApiClient api;
 
   @override
   State<CommandCenterScreen> createState() => _CommandCenterScreenState();
@@ -470,7 +470,7 @@ class _CommandCenterScreenState extends State<CommandCenterScreen> {
     );
   }
 
-  Widget _buildEventsPanel(GeceLenaApiClient api) {
+  Widget _buildEventsPanel(RivenApiClient api) {
     return LabPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

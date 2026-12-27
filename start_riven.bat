@@ -14,24 +14,25 @@ if not exist "%PYTHONW_EXE%" (
 )
 
 set "SILENT_SCRIPT=scripts\run_backend_silent.py"
-set "FLUTTER_EXE=flutter_app\build\windows\x64\runner\Release\gece_lena.exe"
+set "FLUTTER_EXE=flutter_app\build\windows\x64\runner\Release\riven.exe"
+set "FLUTTER_EXE_FALLBACK=flutter_app\build\windows\x64\runner\Release\gece_lena.exe"
 set "HEALTH_URL=http://127.0.0.1:8787/healthz"
 
 if /I "%~1"=="--console" (
-    echo [Gece Lena] FastAPI sunucusu konsol modunda baslatiliyor...
+    echo [Riven] FastAPI sunucusu konsol modunda baslatiliyor...
     "%PYTHON_EXE%" -m uvicorn backend.main:app --host 0.0.0.0 --port 8787
     goto :eof
 )
 
-echo [Gece Lena] Arka plan sunucusu penceresiz baslatiliyor (0.0.0.0:8787)...
+echo [Riven] Arka plan sunucusu penceresiz baslatiliyor (0.0.0.0:8787)...
 start "" "%PYTHONW_EXE%" "%SILENT_SCRIPT%"
 
 if /I "%~1"=="--backend-only" (
-    echo [Gece Lena] Yalnizca arka plan sunucusu baslatildi.
+    echo [Riven] Yalnizca arka plan sunucusu baslatildi.
     goto :eof
 )
 
-echo [Gece Lena] Sunucu saglik kontrolu bekleniyor (en fazla 8 sn)...
+echo [Riven] Sunucu saglik kontrolu bekleniyor (en fazla 8 sn)...
 set /a TRIES=0
 :wait_loop
 set /a TRIES+=1
@@ -42,18 +43,26 @@ timeout /t 1 /nobreak >nul
 goto wait_loop
 
 :backend_ready
+tasklist /FI "IMAGENAME eq riven.exe" /NH 2>nul | find /I "riven.exe" >nul
+if %ERRORLEVEL%==0 (
+    echo [Riven] Masaustu uygulamasi zaten calisiyor.
+    goto :eof
+)
 tasklist /FI "IMAGENAME eq gece_lena.exe" /NH 2>nul | find /I "gece_lena.exe" >nul
 if %ERRORLEVEL%==0 (
-    echo [Gece Lena] Masaustu uygulamasi zaten calisiyor.
+    echo [Riven] Masaustu uygulamasi zaten calisiyor.
     goto :eof
 )
 
 if exist "%FLUTTER_EXE%" (
-    echo [Gece Lena] Native Flutter masaustu uygulamasi baslatiliyor...
+    echo [Riven] Native Flutter masaustu uygulamasi baslatiliyor...
     start "" "%FLUTTER_EXE%"
+) else if exist "%FLUTTER_EXE_FALLBACK%" (
+    echo [Riven] Native Flutter masaustu uygulamasi (fallback) baslatiliyor...
+    start "" "%FLUTTER_EXE_FALLBACK%"
 ) else (
-    echo [Gece Lena] UYARI: Native Flutter uygulamasi bulunamadi: %FLUTTER_EXE%
-    echo [Gece Lena] Derlemek icin: cd flutter_app ^&^& flutter build windows --release
+    echo [Riven] UYARI: Native Flutter uygulamasi bulunamadi: %FLUTTER_EXE%
+    echo [Riven] Derlemek icin: cd flutter_app ^&^& flutter build windows --release
 )
 
 endlocal

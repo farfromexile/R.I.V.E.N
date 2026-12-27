@@ -29,7 +29,7 @@ class TrayService {
     if (kIsWeb || !Platform.isWindows) return;
     try {
       final base = Platform.environment['LOCALAPPDATA'] ?? Directory.systemTemp.path;
-      final dir = Directory('$base\\GeceLena');
+      final dir = Directory('$base\\Riven');
       if (!dir.existsSync()) {
         dir.createSync(recursive: true);
       }
@@ -60,7 +60,7 @@ class TrayService {
       final win = _window ?? WindowManager.instance.getCurrent();
       _window = win;
       if (win != null) {
-        win.title = 'Gece Lena — Exile Cyber Labs';
+        win.title = 'Riven — Exile Cyber Labs';
         win.minimumSize = const Size(980, 660).toNative();
         win.addListener((event) {
           if (event is WindowCloseRequestedEvent) {
@@ -90,16 +90,16 @@ class TrayService {
 
       final exeDir = File(Platform.resolvedExecutable).parent.path;
       final fullIconPath =
-          '$exeDir\\data\\flutter_assets\\assets\\icons\\gece_lena_icon.ico';
+          '$exeDir\\data\\flutter_assets\\assets\\icons\\riven_icon.ico';
       final exists = File(fullIconPath).existsSync();
       _log('TRAY_ICON_PATH=$fullIconPath (exists=$exists)');
 
       if (exists) {
         tray.icon = Image.fromFile(fullIconPath);
       } else {
-        tray.icon = ImageAsset.fromAsset('assets/icons/gece_lena_icon.ico');
+        tray.icon = ImageAsset.fromAsset('assets/icons/riven_icon.ico');
       }
-      tray.setTooltip('Gece Lena — Exile Cyber Labs');
+      tray.setTooltip('Riven — Exile Cyber Labs');
       _log('TRAY_ICON_OK');
     } catch (e) {
       _log('TRAY_ICON_ERROR: $e');
@@ -114,7 +114,7 @@ class TrayService {
       if (menu != null) {
         _menu = menu;
         final showItem = MenuItem.createWithLabelAndType(
-          "Gece Lena'yı Aç",
+          "Riven'ı Aç",
           MenuItemType.normal,
         );
         if (showItem != null) {

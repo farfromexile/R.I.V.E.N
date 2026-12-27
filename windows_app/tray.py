@@ -1,4 +1,4 @@
-"""Gece Lena Windows backend ve native Flutter masaustu baslaticisi."""
+"""Riven Windows backend ve native Flutter masaustu baslaticisi."""
 
 from __future__ import annotations
 
@@ -35,8 +35,8 @@ except ImportError:
 
 
 def _load_default_host_port() -> tuple[str, int]:
-    host = os.environ.get("GECE_LENA_HOST", "127.0.0.1")
-    port_env = os.environ.get("GECE_LENA_PORT")
+    host = os.environ.get("RIVEN_HOST") or os.environ.get("GECE_LENA_HOST") or "127.0.0.1"
+    port_env = os.environ.get("RIVEN_PORT") or os.environ.get("GECE_LENA_PORT")
     if port_env:
         try:
             return host, int(port_env)
@@ -119,7 +119,7 @@ class BackendServerRunner:
 
             self._thread = threading.Thread(
                 target=_serve,
-                name="gece-lena-uvicorn",
+                name="riven-uvicorn",
                 daemon=True,
             )
             self._thread.start()
@@ -149,7 +149,7 @@ def _load_tray_icon_image(icon_path: Path = DEFAULT_ICON_PATH) -> Image.Image:
     return Image.open(icon_path).convert("RGBA")
 
 
-class GeceLenaTrayApp:
+class RivenTrayApp:
     """Sistem tepsisinde calisan, FastAPI backend'i ve native Flutter uygulamasini yoneten uygulama."""
 
     def __init__(
@@ -182,24 +182,24 @@ class GeceLenaTrayApp:
         url = self.server.base_url
         ready = wait_for_server(url, timeout=wait_timeout)
         if not ready and self.server.last_error:
-            self._notify("Gece Lena Paneli", f"Sunucu hazir degil: {self.server.last_error}")
+            self._notify("Riven Paneli", f"Sunucu hazir degil: {self.server.last_error}")
             return
         res = open_desktop_window(url=url)
         if not res.get("ok"):
-            self._notify("Gece Lena Paneli", str(res.get("error") or "Native uygulama acilamadi."))
+            self._notify("Riven Paneli", str(res.get("error") or "Native uygulama acilamadi."))
 
     def _on_open_panel(self, _icon: Any = None, _item: Any = None) -> None:
         threading.Thread(
             target=self._open_panel_when_ready,
             args=(5.0,),
-            name="gece-lena-open-window",
+            name="riven-open-window",
             daemon=True,
         ).start()
 
     def _on_screenshot(self, _icon: Any = None, _item: Any = None) -> None:
         try:
             data, mime = capture_screen(format="jpeg", quality=80, max_width=1920)
-            out_path = Path(tempfile.gettempdir()) / "gece_lena_screenshot_test.jpg"
+            out_path = Path(tempfile.gettempdir()) / "riven_screenshot_test.jpg"
             out_path.write_bytes(data)
             size_kb = round(len(data) / 1024, 1)
             self._notify(
@@ -214,18 +214,18 @@ class GeceLenaTrayApp:
             ok = self.server.restart()
             if ok and wait_for_server(self.server.base_url, timeout=10.0):
                 self._notify(
-                    "Gece Lena Sunucu",
+                    "Riven Sunucu",
                     f"Yeniden baslatildi: {self.server.base_url}",
                 )
             elif ok:
                 self._notify(
-                    "Gece Lena Sunucu",
+                    "Riven Sunucu",
                     f"Sunucu baslatildi ancak /healthz yanit vermedi: {self.server.base_url}",
                 )
             else:
-                self._notify("Gece Lena Sunucu", f"Baslatilamadi: {self.server.last_error}")
+                self._notify("Riven Sunucu", f"Baslatilamadi: {self.server.last_error}")
 
-        threading.Thread(target=_do_restart, name="gece-lena-restart", daemon=True).start()
+        threading.Thread(target=_do_restart, name="riven-restart", daemon=True).start()
 
     def _on_exit(self, _icon: Any = None, _item: Any = None) -> None:
         self.server.stop()
@@ -234,7 +234,7 @@ class GeceLenaTrayApp:
 
     def _build_menu(self) -> Any:
         return pystray.Menu(
-            pystray.MenuItem("Gece Lena Panelini Aç", self._on_open_panel, default=True),
+            pystray.MenuItem("Riven Panelini Aç", self._on_open_panel, default=True),
             pystray.MenuItem("Anlık SS Al", self._on_screenshot),
             pystray.MenuItem("Sunucuyu Yeniden Başlat", self._on_restart_server),
             pystray.Menu.SEPARATOR,
@@ -250,15 +250,15 @@ class GeceLenaTrayApp:
             threading.Thread(
                 target=self._open_panel_when_ready,
                 args=(10.0,),
-                name="gece-lena-initial-window",
+                name="riven-initial-window",
                 daemon=True,
             ).start()
 
         icon_image = _load_tray_icon_image(self.icon_path)
         self._icon = pystray.Icon(
-            name="GeceLena",
+            name="Riven",
             icon=icon_image,
-            title="Gece Lena Asistan",
+            title="Riven Asistan",
             menu=self._build_menu(),
         )
         try:
@@ -277,7 +277,7 @@ def run_backend_only(host: str, port: int, app_target: str = "backend.main:app")
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     default_host, default_port = _load_default_host_port()
     parser = argparse.ArgumentParser(
-        description="Gece Lena Windows backend ve native Flutter başlatıcısı"
+        description="Riven Windows backend ve native Flutter başlatıcısı"
     )
     parser.add_argument("--host", default=default_host, help="Backend dinleme adresi")
     parser.add_argument("--port", type=int, default=default_port, help="Backend port numarasi")
@@ -300,12 +300,16 @@ def main(argv: list[str] | None = None) -> None:
         run_backend_only(host=args.host, port=args.port)
         return
 
-    tray = GeceLenaTrayApp(
+    tray = RivenTrayApp(
         host=args.host,
         port=args.port,
         open_window_on_start=not args.no_window,
     )
     tray.run()
+
+
+# Geriye dönük uyumluluk takma adı
+GeceLenaTrayApp = RivenTrayApp
 
 
 if __name__ == "__main__":

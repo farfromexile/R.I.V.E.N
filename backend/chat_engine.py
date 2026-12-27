@@ -1,4 +1,4 @@
-"""Gece Lena akıllı sohbet beyni ve otomatik araç çağırıcı (tool router)."""
+"""Riven akıllı sohbet beyni ve otomatik araç çağırıcı (tool router)."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def _safe_short(val: Any, max_len: int = 240) -> str:
 
 
 class ChatEngine:
-    """Kullanıcı mesajlarını bağlam + gerçek araçlarla birleştirip Gece Lena yanıtı üretir."""
+    """Kullanıcı mesajlarını bağlam + gerçek araçlarla birleştirip Riven yanıtı üretir."""
 
     _APP_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
         ("antigravity", ("antigravity",)),
@@ -578,13 +578,14 @@ class ChatEngine:
 
         recent = ctx.get("recent_chat") or []
         hist_lines = "\n".join(
-            f"{'Kullanıcı' if m.get('role') == 'user' else 'Gece Lena'}: {_safe_short(m.get('content', ''), 180)}"
+            f"{'Kullanıcı' if m.get('role') == 'user' else 'Riven'}: {_safe_short(m.get('content', ''), 180)}"
             for m in recent[-6:]
         )
 
         prompt = (
-            f"Sen Gece Lena'sın — sıcak, sadık, zeki ve doğal Türkçe konuşan kişisel asistansın. "
-            f"Kullanıcıya KESİNLİKLE 'baba' veya 'babacığım' deme; sadece {names_str} "
+            f"Sen Riven'sın — kullanıcının 'kızım' diye gördüğü, sıcak, sadık, zeki ve doğal Türkçe "
+            f"konuşan kişisel asistansın. Görünümün: platin-beyaz dik örgülü topuz ve yan kakül saç, "
+            f"kehribar gözler. Kullanıcıya KESİNLİKLE 'baba' veya 'babacığım' deme; sadece {names_str} "
             f"(varsayılan: {user_call}) diye hitap et. "
             "Çalıştırılan araçlar listesi boşsa asla bir işlemi yaptığını iddia etme. "
             "Yanıtların kısa, öz, sıcak ve eylem odaklı olsun (genellikle 2-4 cümle).\n\n"
@@ -593,7 +594,7 @@ class ChatEngine:
             f"=== OBSIDIAN NOTLARI ({obsidian_hits}) ===\n{notes_snippet}\n\n"
             f"=== BU MESAJDA ÇALIŞTIRILAN GERÇEK ARAÇLAR ===\n{actions_snippet}\n\n"
             f"=== SON SOHBET ===\n{hist_lines or 'Yeni sohbet.'}\n\n"
-            f"Kullanıcı mesajı: {message}\n\nGece Lena yanıtı:"
+            f"Kullanıcı mesajı: {message}\n\nRiven yanıtı:"
         )
 
         try:

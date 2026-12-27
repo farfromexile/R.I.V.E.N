@@ -7,7 +7,7 @@ import '../theme/crimson_theme.dart';
 
 class ScreenVoiceScreen extends StatefulWidget {
   const ScreenVoiceScreen({super.key, required this.api});
-  final GeceLenaApiClient api;
+  final RivenApiClient api;
 
   @override
   State<ScreenVoiceScreen> createState() => _ScreenVoiceScreenState();
@@ -370,7 +370,7 @@ class _ScreenVoiceScreenState extends State<ScreenVoiceScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SectionHeader(
-                      eyebrow: 'GECE · LENA · GECE LENA',
+                      eyebrow: 'RIVEN · HEY RIVEN',
                       title: 'Hızlı Komut / Canlı Dikte',
                       accentColor: CrimsonColors.acid,
                       trailing: IconButton(
@@ -415,7 +415,7 @@ class _ScreenVoiceScreenState extends State<ScreenVoiceScreen> {
                             controller: _commandCtrl,
                             onSubmitted: (_) => _runQuickCommand(),
                             decoration: const InputDecoration(
-                              hintText: 'Gece Lena’ya bir komut yaz...',
+                              hintText: 'Riven’a bir komut yaz...',
                               prefixIcon: Icon(
                                 Icons.mic_none_rounded,
                                 size: 18,

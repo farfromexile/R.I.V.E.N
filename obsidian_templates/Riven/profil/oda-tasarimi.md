@@ -3,7 +3,7 @@ title: Oda Tasarımı ve Yerleşim
 subject: oda_tasarimi
 updated: YYYY-MM-DD
 tags:
-  - gece-lena
+  - riven
   - profil
   - oda-tasarimi
 ---
@@ -11,7 +11,7 @@ tags:
 # Oda Tasarımı ve Yerleşim
 
 > [!TIP]
-> Aydınlatma senaryoları Tuya / Ttec yerel ışık entegrasyonu ile Gece Lena üzerinden eşleştirilebilir.
+> Aydınlatma senaryoları Tuya / Ttec yerel ışık entegrasyonu ile Riven üzerinden eşleştirilebilir.
 
 ## Genel Bilgiler
 - **Oda Ölçüleri:** [doldurulacak — ör. 3.5m x 4.0m]

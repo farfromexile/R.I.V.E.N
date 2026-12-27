@@ -5,10 +5,16 @@ if (-not $desktopPath -or -not (Test-Path $desktopPath)) {
     $desktopPath = "C:\Users\exile\Desktop"
 }
 
-$shortcutPath = Join-Path $desktopPath "Gece Lena.lnk"
-$targetPath = "S:\GeceLena\start_gece_lena.bat"
+$oldShortcutPath = Join-Path $desktopPath "Gece Lena.lnk"
+if (Test-Path $oldShortcutPath) {
+    Remove-Item -Path $oldShortcutPath -Force
+    Write-Output "OLD_SHORTCUT_REMOVED: $oldShortcutPath"
+}
+
+$shortcutPath = Join-Path $desktopPath "Riven.lnk"
+$targetPath = "S:\GeceLena\start_riven.bat"
 $workingDir = "S:\GeceLena"
-$iconPath = "S:\GeceLena\windows_app\assets\gece_lena_icon.ico"
+$iconPath = "S:\GeceLena\windows_app\assets\riven_icon.ico"
 
 if (-not (Test-Path $targetPath)) {
     throw "Hedef baslatici bulunamadi: $targetPath"
@@ -23,7 +29,7 @@ $shortcut.TargetPath = $targetPath
 $shortcut.WorkingDirectory = $workingDir
 $shortcut.IconLocation = "$iconPath,0"
 $shortcut.WindowStyle = 7
-$shortcut.Description = "Gece Lena - Kisisel Yapay Zeka Asistani"
+$shortcut.Description = "Riven - Kisisel Yapay Zeka Asistani"
 $shortcut.Save()
 
 Write-Output "SHORTCUT_CREATED: $shortcutPath"

@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.exilecyberlabs" "\0"
-            VALUE "FileDescription", "gece_lena" "\0"
+            VALUE "FileDescription", "Riven" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "gece_lena" "\0"
+            VALUE "InternalName", "riven" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.exilecyberlabs. All rights reserved." "\0"
-            VALUE "OriginalFilename", "gece_lena.exe" "\0"
-            VALUE "ProductName", "gece_lena" "\0"
+            VALUE "OriginalFilename", "riven.exe" "\0"
+            VALUE "ProductName", "Riven" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

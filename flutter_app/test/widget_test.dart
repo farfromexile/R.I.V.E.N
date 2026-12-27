@@ -4,20 +4,20 @@ import 'package:gece_lena/main.dart';
 import 'package:gece_lena/services/api_client.dart';
 
 void main() {
-  testWidgets('Gece Lena Crimson Lab kabuğu ve 6 sekme yüklenir', (tester) async {
+  testWidgets('Riven Crimson Lab kabuğu ve 6 sekme yüklenir', (tester) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final api = GeceLenaApiClient(autoInit: false);
-    await tester.pumpWidget(GeceLenaApp(api: api));
+    final api = RivenApiClient(autoInit: false);
+    await tester.pumpWidget(RivenApp(api: api));
     await tester.pump();
 
-    expect(find.text('GECE LENA'), findsWidgets);
+    expect(find.text('RIVEN'), findsWidgets);
     expect(find.text('EXILE CYBER LABS'), findsOneWidget);
     expect(find.textContaining('Merhaba Nihat'), findsWidgets);
-    expect(find.text('Gece Lena'), findsOneWidget);
+    expect(find.text('Riven'), findsOneWidget);
     expect(find.text('Merhaba Nihat, buradayım — ne yapalım?'), findsOneWidget);
     expect(find.text('Ekranda ne var?'), findsOneWidget);
     expect(find.text('Bu ay ne kadar harcadım?'), findsOneWidget);
