@@ -40,6 +40,9 @@ local.properties
 # Ham / yerel büyük dosyalar (optimize edilmiş kopya assets/ altında tutulur)
 /gecelena.png
 /icon.jpeg
+/riven.png
+/riven_icon.jpg
+/tiktok_slides/
 assets/gecem.jpeg
 windows_android_j_a_r_v_i_s_mimarisi_github_projeleri.md
 

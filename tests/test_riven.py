@@ -743,6 +743,7 @@ def test_chat_spotify_intents_and_screen_answer(
 # ---------------------------------------------------------------------------
 def test_riven_character_avatars() -> None:
     expected_avatars = [
+        (PROJECT_ROOT / "assets" / "riven_avatar.png", 1024),
         (PROJECT_ROOT / "flutter_app" / "assets" / "images" / "riven_avatar.png", 768),
         (PROJECT_ROOT / "wear_app" / "assets" / "images" / "riven_avatar.png", 256),
     ]
@@ -754,8 +755,63 @@ def test_riven_character_avatars() -> None:
             assert img.width == expected_size and img.height == expected_size
             alpha_min, alpha_max = img.getchannel("A").getextrema()
             assert alpha_min == 0 and alpha_max == 255
-    assert not (PROJECT_ROOT / "flutter_app" / "assets" / "images" / "gece_lena_avatar.png").exists()
-    assert not (PROJECT_ROOT / "wear_app" / "assets" / "images" / "gece_lena_avatar.png").exists()
+
+    # Yeni Riven logo, amblem ve Windows uygulama ikonu
+    logo_path = PROJECT_ROOT / "assets" / "riven_logo.png"
+    assert logo_path.is_file() and logo_path.stat().st_size > 10_000
+    with Image.open(logo_path) as logo_img:
+        assert logo_img.width == 1024 and logo_img.height == 1024
+
+    emblem_path = PROJECT_ROOT / "flutter_app" / "assets" / "images" / "riven_emblem.png"
+    assert emblem_path.is_file()
+    with Image.open(emblem_path) as emb_img:
+        assert emb_img.width == 512 and emb_img.height == 512
+
+    app_ico = PROJECT_ROOT / "flutter_app" / "windows" / "runner" / "resources" / "app_icon.ico"
+    assert app_ico.is_file()
+    with Image.open(app_ico) as ico_img:
+        assert ico_img.format == "ICO"
+
+    # Android ve Wear OS mipmap ikonları
+    for app_dir in ("flutter_app", "wear_app"):
+        for density, expected_px in (
+            ("mdpi", 48),
+            ("hdpi", 72),
+            ("xhdpi", 96),
+            ("xxhdpi", 144),
+            ("xxxhdpi", 192),
+        ):
+            icon_p = (
+                PROJECT_ROOT
+                / app_dir
+                / "android"
+                / "app"
+                / "src"
+                / "main"
+                / "res"
+                / f"mipmap-{density}"
+                / "ic_launcher.png"
+            )
+            assert icon_p.is_file(), f"Launcher ikonu eksik: {icon_p}"
+            with Image.open(icon_p) as m_img:
+                assert m_img.width == expected_px and m_img.height == expected_px
+
+    # Eski Gece Lena görsel kalıntıları tamamen silinmiş olmalı
+    for old_asset in (
+        PROJECT_ROOT / "assets" / "gece_lena_avatar.png",
+        PROJECT_ROOT / "assets" / "gece_lena_logo.png",
+        PROJECT_ROOT / "assets" / "gece_lena_blog_cover.jpg",
+        PROJECT_ROOT / "flutter_app" / "assets" / "images" / "gece_lena_avatar.png",
+        PROJECT_ROOT / "wear_app" / "assets" / "images" / "gece_lena_avatar.png",
+    ):
+        assert not old_asset.exists(), f"Eski görsel hâlâ duruyor: {old_asset}"
+
+    readme_text = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+    assert "assets/riven_avatar.png" in readme_text
+    assert "assets/riven_logo.png" in readme_text
+    assert "gece_lena_avatar.png" not in readme_text
+    assert "gece_lena_logo.png" not in readme_text
+    assert "gece lena" not in readme_text.lower()
 
 
 # ---------------------------------------------------------------------------

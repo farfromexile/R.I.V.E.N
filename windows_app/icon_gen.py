@@ -10,7 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ICON_PATH = Path(__file__).resolve().parent / "assets" / "riven_icon.ico"
 DEFAULT_SOURCE_CANDIDATES: tuple[Path, ...] = (
     PROJECT_ROOT / "assets" / "riven_logo.png",
-    PROJECT_ROOT / "assets" / "gece_lena_logo.png",
+    PROJECT_ROOT / "riven_icon.jpg",
     PROJECT_ROOT / "icon.jpeg",
 )
 ICON_SIZES: list[tuple[int, int]] = [

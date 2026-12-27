@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="assets/gece_lena_avatar.png" alt="Riven — Resmi Karakter Görünümü" width="220" />
+  <img src="assets/riven_avatar.png" alt="Riven — Resmi Karakter Görünümü" width="220" />
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="assets/gece_lena_logo.png" alt="Riven — Resmi Monogram" width="160" />
+  <img src="assets/riven_logo.png" alt="Riven — Resmi Monogram" width="160" />
 </p>
 
 # RIVEN
