@@ -14,8 +14,8 @@ class WearSettings {
   final String userName;
   final bool lightOn;
 
-  static const String defaultBaseUrl = 'http://192.168.1.238:8787';
-  static const String defaultToken = 'gece-lena-dev-token';
+  static const String defaultBaseUrl = 'http://192.168.1.100:8787';
+  static const String defaultToken = 'riven-dev-token';
   static const List<String> allowedUserNames = ['Nihat', 'Burak'];
 
   String get normalizedBaseUrl {

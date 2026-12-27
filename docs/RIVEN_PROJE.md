@@ -137,6 +137,12 @@ Riven/
 8. [x] **Faz 8:** **Native Flutter Wear OS uygulaması** (`wear_app/`, port `8787`, Galaxy Watch8 Classic Release APK canlı yüklü, `READ_HEART_RATE` aktif).
 9. [x] **Faz 9:** **v0.8.0 Riven Dönüşümü** — Tüm Python/API/hafıza/script/doküman katmanları, `riven.db` veri göçü ve masaüstü `Riven.lnk` kısayolu.
 10. [ ] **Faz 10:** Canlı `.env`/Tailscale ile ev dışı uçtan uca test, hata kurtarma ve Windows otomatik başlangıç kaydı.
+11. [ ] **Faz 11 (Planlanan):** **Çoklu LLM Sağlayıcı & Fallback Router** — Tek OpenAI-uyumlu katman üzerinden görev bazlı model yönlendirme (hızlı sohbet, derin analiz, vision) ve kota/hata durumunda otomatik yedek sağlayıcıya (Gemini ↔ Groq ↔ OpenRouter / yerel Ollama) geçiş.
+12. [ ] **Faz 12 (Planlanan):** **CLI Ajan Yöneticisi (Kod Atölyesi)** — Terminalde oturumu açık olan **Antigravity (`agy`)**, **ChatGPT Codex CLI** ve **Claude Code** araçlarını uygulama içinden seçip CMD/terminal üzerinden Riven ile yönetme.
+13. [ ] **Faz 13 (Planlanan):** **Çift Ajanlı Karar & Münazara Odası** — Flutter ekranında sağ ve solda yer alan iki ajanın canlı tartışma/analiz arayüzü:
+    - *Proje & Karar Modu:* Bir fikir/geliştirme için artı–eksi tablosu ve gerçekçi tartışma (yapay çatışma yok; fikir gerçekten mantıklıysa ortak onay verirler).
+    - *Taraf Savunma (Münazara) Modu:* İki taraflı konularda (ör. derbi tahmini) her ajanın bir tarafı savunduğu, kullanıcının canlı izleyebildiği münazara akışı.
+14. [ ] **Faz 14 (Planlanan):** **El Hareketi ile Kontrol (BMW Tarzı Air Gestures + Özelleştirilebilir Aksiyon Tablosu)** — PC'de uygulama içinden seçilen herhangi bir kamera (NVIDIA Broadcast, DroidCam, webcam vb.) + lokal Python **MediaPipe `HandLandmarker`**, Android'de yalnızca El Kontrolü açıkken ön kamera desteği; Riven içindeki **Jest Eşleştirme Tablosu** üzerinden her el hareketine (`5 Parmak -> Yumruk`, `Çift El Avuç İçi`, `Like/Dislike`, `Zafer`, `BMW Ses Halkası` vb.) kullanıcının kendi seçeceği aksiyonları (**MP3/MP4 oynatma**, klavye kısayolu / OBS kontrolü, ses, Tuya ışık, uygulama/komut) atayabilmesi.
 
 ---
 

@@ -2,8 +2,10 @@ $ErrorActionPreference = "Stop"
 
 $desktopPath = [Environment]::GetFolderPath("Desktop")
 if (-not $desktopPath -or -not (Test-Path $desktopPath)) {
-    $desktopPath = "C:\Users\exile\Desktop"
+    $desktopPath = Join-Path $env:USERPROFILE "Desktop"
 }
+
+$repoRoot = Split-Path -Parent $PSScriptRoot
 
 $oldShortcutPath = Join-Path $desktopPath "Gece Lena.lnk"
 if (Test-Path $oldShortcutPath) {
@@ -12,9 +14,9 @@ if (Test-Path $oldShortcutPath) {
 }
 
 $shortcutPath = Join-Path $desktopPath "Riven.lnk"
-$targetPath = "S:\GeceLena\start_riven.bat"
-$workingDir = "S:\GeceLena"
-$iconPath = "S:\GeceLena\windows_app\assets\riven_icon.ico"
+$targetPath = Join-Path $repoRoot "start_riven.bat"
+$workingDir = $repoRoot
+$iconPath = Join-Path $repoRoot "windows_app\assets\riven_icon.ico"
 
 if (-not (Test-Path $targetPath)) {
     throw "Hedef baslatici bulunamadi: $targetPath"

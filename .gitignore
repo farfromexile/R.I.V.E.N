@@ -20,6 +20,7 @@ data/
 *.sqlite3
 memory/data/
 *.onnx
+*.task
 
 # Obsidian / yerel notlar
 obsidian_local/
@@ -44,6 +45,8 @@ local.properties
 /riven_icon.jpg
 /tiktok_slides/
 assets/gecem.jpeg
+exilecyberlabs_analiz_raporu.pdf
+*_analiz_raporu.pdf
 windows_android_j_a_r_v_i_s_mimarisi_github_projeleri.md
 
 # Flutter / Dart derleme ve önbellek dosyaları

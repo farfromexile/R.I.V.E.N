@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../screens/chat_screen.dart';
 import '../screens/command_center_screen.dart';
 import '../screens/expenses_screen.dart';
+import '../screens/gestures_screen.dart';
 import '../screens/integrations_screen.dart';
 import '../screens/memory_screen.dart';
 import '../screens/screen_voice_screen.dart';
@@ -59,6 +60,12 @@ const _navItems = <_NavItem>[
     title: 'Harcamalar & Dekont Yükleme',
   ),
   _NavItem(
+    label: 'El Kontrolü',
+    shortLabel: 'Jestler',
+    icon: Icons.pan_tool_outlined,
+    title: 'El Hareketleri & Aksiyon Tablosu',
+  ),
+  _NavItem(
     label: 'Araştırma, Blog & ADB',
     shortLabel: 'Entegr.',
     icon: Icons.hub_outlined,
@@ -94,6 +101,7 @@ class _MainShellState extends State<MainShell> {
                 ScreenVoiceScreen(api: widget.api),
                 MemoryScreen(api: widget.api),
                 ExpensesScreen(api: widget.api),
+                GesturesScreen(api: widget.api),
                 IntegrationsScreen(api: widget.api),
               ],
             );

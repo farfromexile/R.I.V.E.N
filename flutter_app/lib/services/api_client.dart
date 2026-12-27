@@ -48,8 +48,8 @@ class RivenApiClient extends ChangeNotifier {
   static const _prefBaseUrl = 'gece_lena_base_url';
   static const _prefToken = 'gece_lena_bearer_token';
   static const defaultWindowsUrl = 'http://127.0.0.1:8787';
-  static const defaultAndroidUrl = 'http://192.168.1.238:8787';
-  static const defaultAndroidToken = 'gece-lena-dev-token';
+  static const defaultAndroidUrl = 'http://192.168.1.100:8787';
+  static const defaultAndroidToken = 'riven-dev-token';
 
   final http.Client _http;
 
@@ -831,6 +831,57 @@ class RivenApiClient extends ChangeNotifier {
     });
     await loadResearchReports();
     return res;
+  }
+
+  // === El Hareketi Kontrolü (Air Gestures) ===
+  Future<List<Map<String, dynamic>>> getGestureCameras() async {
+    final res = await _getJson('/api/gestures/cameras');
+    final list = res['cameras'];
+    if (list is List) {
+      return list
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
+    return const [];
+  }
+
+  Future<Map<String, dynamic>> getGestureStatus() async {
+    return _getJson('/api/gestures/status');
+  }
+
+  Future<Map<String, dynamic>> getGestureMappings() async {
+    return _getJson('/api/gestures/mappings');
+  }
+
+  Future<Map<String, dynamic>> updateGestureMappings({
+    required Map<String, Map<String, dynamic>> mappings,
+    int? cameraIndex,
+    String? cameraName,
+  }) async {
+    return _postJson('/api/gestures/mappings', {
+      'camera_index': ?cameraIndex,
+      'camera_name': ?cameraName,
+      'mappings': mappings,
+    });
+  }
+
+  Future<Map<String, dynamic>> startGestures({
+    int? cameraIndex,
+    String? cameraName,
+  }) async {
+    return _postJson('/api/gestures/start', {
+      'camera_index': ?cameraIndex,
+      'camera_name': ?cameraName,
+    });
+  }
+
+  Future<Map<String, dynamic>> stopGestures() async {
+    return _postJson('/api/gestures/stop', const {});
+  }
+
+  Future<Map<String, dynamic>> testGesture(String gestureId) async {
+    return _postJson('/api/gestures/test/$gestureId', const {});
   }
 
   static String _capitalize(String s) {

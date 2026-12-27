@@ -432,9 +432,9 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                           label: const Text('Tailscale (Dış Ağ)'),
                           onPressed: () {
                             setState(() {
-                              _urlCtrl.text = 'http://100.100.127.17:8787';
+                              _urlCtrl.text = 'http://100.64.0.1:8787';
                             });
-                            _toast('Tailscale adresi seçildi: http://100.100.127.17:8787');
+                            _toast('Tailscale şablonu seçildi — kendi Tailscale IP adresinizi yazın');
                           },
                         ),
                         ActionChip(
@@ -446,9 +446,9 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                           label: const Text('Ev Wi-Fi (LAN)'),
                           onPressed: () {
                             setState(() {
-                              _urlCtrl.text = 'http://192.168.1.238:8787';
+                              _urlCtrl.text = 'http://192.168.1.100:8787';
                             });
-                            _toast('Ev Wi-Fi adresi seçildi: http://192.168.1.238:8787');
+                            _toast('Yerel ağ şablonu seçildi — PC LAN IP adresinizi yazın');
                           },
                         ),
                       ],

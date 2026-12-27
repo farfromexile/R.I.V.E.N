@@ -1,5 +1,15 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## [0.9.0] - 2026-12-28 — El Hareketleri (Air Gestures) & Public Güvenlik Temizliği
+### Eklendi
+- **El Hareketi ile Kontrol (`vision/`, `backend/api/gestures.py`, `flutter_app/lib/screens/gestures_screen.dart`):**
+  - Lokal Python MediaPipe `HandLandmarker` motoru (`vision/gesture_engine.py`, `vision/gesture_service.py`) ile 6 jest: `OPEN_TO_FIST`, `TWO_HANDS_OPEN`, `VOLUME_DIAL` (BMW tarzı ses halkası), `THUMBS_UP`, `THUMBS_DOWN`, `PEACE_HOLD`.
+  - Bearer korumalı `/api/gestures/*` uçları (kamera seçimi, durum, eşleştirme tablosu, başlat/durdur, canlı aksiyon testi) ve Flutter **El Kontrolü** sekmesi (`gestures_screen.dart`).
+  - Bağımsız canlı kamera demo penceresi (`scripts/gesture_demo.py`, `start_gesture_demo.bat`).
+- **Public Depo Güvenlik Sertleştirmesi:**
+  - Tüm kişisel IP, yol ve yerel geliştirme token referansları şablon değerlerle değiştirildi; `.gitignore` rapor PDF dosyalarını ve `.task` modellerini dışlayacak şekilde güncellendi.
+  - Eski git geçmişindeki `.cache` dosyası geçmişten tamamen temizlendi.
+
 ## [0.8.0] - 2026-12-27 — Riven Dönüşümü
 ### Değişti
 - **Marka & Kimlik Dönüşümü (`Gece Lena` → `Riven`):**
@@ -85,7 +95,7 @@
   - **Gece Lena** kişilik yönergesi Gemini 3.5 Flash Lite üzerinde doğrulandı (yalnızca `Nihat` / `Burak` hitabı, çevrimdışı ortamda temiz Türkçe fallback).
 - **Sohbet Geçmişi & Obsidian Şablonları (`memory/db.py`):**
   - `chat_messages` tablosu + `add_chat_message` / `list_chat_messages` eklendi.
-  - `obsidian_templates/GeceLena/` altındaki 6 şablon `C:\Users\exile\Desktop\Riven\vault\GeceLena\` içine yalnızca eksik dosyalar için kopyalandı.
+  - `obsidian_templates/GeceLena/` altındaki 6 şablon yerel `<OBSIDIAN_VAULT_PATH>\GeceLena\` içine yalnızca eksik dosyalar için kopyalandı.
 - **Flutter Sohbet Ekranı & Android Türkçe Dikte (`flutter_app/`):**
   - Ana sekme #0 olarak **`Gece Lena`** sohbet ekranı (`chat_screen.dart`), araç rozetleri, 4 hızlı öneri çipi, TTS/ekran anahtarları.
   - Android `MainActivity.kt` üzerinde `MethodChannel("com.exilecyberlabs.gece_lena/speech")` (`tr-TR`, `RECORD_AUDIO` runtime izinli) + Windows RTX 3060 Faster-Whisper mikrofon dikte entegrasyonu.
@@ -99,7 +109,7 @@
 ### Değişti / Eklendi
 - **Gemini Model Güncellemesi:** Varsayılan model `gemini-2.5-flash` → **`gemini-3.5-flash-lite`** (`config.yaml`, `.env.example`, `backend/config_loader.py`, `integrations/gemini_research.py`).
 - **Spotify OAuth Callback:** Varsayılan `redirect_uri` `http://127.0.0.1:8787/api/spotify/callback` yapıldı; `backend/main.py` içine public Türkçe HTML/JSON `GET /api/spotify/callback` ucu eklendi.
-- **Flutter Bağlantı Presetleri (`flutter_app/lib/screens/integrations_screen.dart`):** **"Tailscale (Dış Ağ)"** (`http://100.100.127.17:8787`) ve **"Ev Wi-Fi (LAN)"** (`http://192.168.1.238:8787`) 1 tık hızlı seçim çipleri eklendi; Windows `.exe` ve Galaxy A54 APK güncellendi.
+- **Flutter Bağlantı Presetleri (`flutter_app/lib/screens/integrations_screen.dart`):** **"Tailscale (Dış Ağ)"** ve **"Ev Wi-Fi (LAN)"** 1 tık hızlı seçim çipleri eklendi; Windows `.exe` ve Galaxy A54 APK güncellendi.
 
 ## [0.5.0] - 2026-12-25
 ### Eklendi
@@ -111,7 +121,7 @@
 - **Canlı Obsidian Kasası Entegrasyonu (`memory/obsidian_sync.py`, `backend/api/memory.py`):**
   - `POST /api/memory/obsidian/sync` (`ok`, `vault_path`, `indexed`, `skipped`, `total`) eklendi.
   - `backend/main.py`: Büyük kasalarda açılışı bloklamamak için başlangıç `sync_once()` `orchestrator.submit(...)` ile arka planda çalıştırılıyor + `start_watching()` aktif.
-  - `C:\Users\exile\Desktop\Riven\vault` üzerinde **9.712 `.md` not** salt-okunur indekslenip FTS5 ile doğrulandı.
+  - Yerel `<OBSIDIAN_VAULT_PATH>` üzerinde **9.712 `.md` not** salt-okunur indekslenip FTS5 ile doğrulandı.
 - **Native Flutter Panel (`flutter_app/`):**
   - Ekran & Dikte ekranına canlı STT/TTS/Mikrofon rozetleri, **"PC Mikrofondan Dikte (5 sn)"** ve **"Sesli Oku (TTS)"** butonları eklendi.
   - Hafıza & Obsidian ekranına **"Obsidian Kasasını Şimdi Eşitle"** butonu eklendi.
@@ -146,7 +156,7 @@
 
 ### Doğrulandı (Canlı Cihaz Kurulumu)
 - **Windows PC:** Native Flutter `Release/gece_lena.exe` (port `8787`, loopback `/api/config/ui-bootstrap`) yeniden derlendi ve doğrulandı.
-- **Galaxy A54 (`SM_A546E`):** `app-release.apk` (50.11 MB) yüklendi ve başlatıldı (`192.168.1.238:8787` varsayılan).
+- **Galaxy A54 (`SM_A546E`):** `app-release.apk` (50.11 MB) yüklendi ve başlatıldı (yerel LAN varsayılanı).
 - **Galaxy Watch8 Classic (`SM_L500`):** `app-release.apk` (48.56 MB) yüklendi, `BODY_SENSORS` izni verildi ve ön planda doğrulandı.
 
 ## [0.4.0] - 2026-12-25

@@ -136,7 +136,7 @@ void main() {
       );
       final fakeStore = _FakeSettingsStore(
         const WearSettings(
-          baseUrl: 'http://192.168.1.238:8787',
+          baseUrl: 'http://192.168.1.100:8787',
           token: 'test-token-123',
           autoSendHeartRate: true,
           userName: 'Nihat',
@@ -251,8 +251,8 @@ void main() {
           ),
           settingsStore: _FakeSettingsStore(
             const WearSettings(
-              baseUrl: 'http://192.168.1.238:8787',
-              token: 'gece-lena-dev-token',
+              baseUrl: 'http://192.168.1.100:8787',
+              token: 'riven-dev-token',
             ),
           ),
           enableAutoTimers: false,

@@ -56,10 +56,10 @@ if %ERRORLEVEL%==0 (
 
 if exist "%FLUTTER_EXE%" (
     echo [Riven] Native Flutter masaustu uygulamasi baslatiliyor...
-    start "" "%FLUTTER_EXE%"
+    start "" /D "%~dp0flutter_app\build\windows\x64\runner\Release" "%~dp0%FLUTTER_EXE%"
 ) else if exist "%FLUTTER_EXE_FALLBACK%" (
-    echo [Riven] Native Flutter masaustu uygulamasi (fallback) baslatiliyor...
-    start "" "%FLUTTER_EXE_FALLBACK%"
+    echo [Riven] Native Flutter masaustu uygulamasi fallback baslatiliyor...
+    start "" /D "%~dp0flutter_app\build\windows\x64\runner\Release" "%~dp0%FLUTTER_EXE_FALLBACK%"
 ) else (
     echo [Riven] UYARI: Native Flutter uygulamasi bulunamadi: %FLUTTER_EXE%
     echo [Riven] Derlemek icin: cd flutter_app ^&^& flutter build windows --release
