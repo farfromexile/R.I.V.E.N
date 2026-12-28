@@ -138,6 +138,53 @@ def test_palm_swipe_right_and_left_without_rebound() -> None:
     assert fired_left == ["PALM_SWIPE_LEFT"]
 
 
+def test_palm_swipe_survives_handedness_flip_and_windup() -> None:
+    eng = _new_engine_without_mediapipe()
+    t = 40.0
+    fired: list[str] = []
+
+    # 1) Avuç içi göster -> hafif sola geri çekil (wind-up) -> sağa it (etiket Sag->Sol dönse bile algılamalı!)
+    seq = [
+        ("Sag", 0.50),
+        ("Sag", 0.50),
+        ("Sag", 0.47),
+        ("Sol", 0.53),
+        ("Sol", 0.60),
+    ]
+    for label, x in seq:
+        t += 0.05
+        h = _analyze_hand(0, label, _make_open_palm_pts(cx=x, cy=0.70), aspect=16.0 / 9.0)
+        res = eng.process_hands([h], now=t, aspect=16.0 / 9.0)
+        fired.extend(ev.kind for ev in res.events)
+
+    assert fired == ["PALM_SWIPE_RIGHT"]
+
+
+def test_open_to_fist_survives_handedness_flip() -> None:
+    eng = _new_engine_without_mediapipe()
+    t = 60.0
+    fired: list[str] = []
+
+    open_h = _analyze_hand(0, "Sag", _make_open_palm_pts(cx=0.50, cy=0.70), aspect=16.0 / 9.0)
+    # Yumruk: parmaklar kapalı, etiket Sol'a dönmüş olsa bile OPEN_TO_FIST tetiklenmeli
+    fist_h = HandSnapshot(
+        hand_id=0,
+        handedness="Sol",
+        landmarks=[(0.5, 0.7)] * 21,
+        fingers=(False, False, False, False, False),
+        pose="YUMRUK",
+        palm_facing=True,
+        palm_center=(0.5, 0.7),
+        hand_size=0.18,
+    )
+    for h in [open_h, open_h, open_h, fist_h, fist_h]:
+        t += 0.05
+        res = eng.process_hands([h], now=t, aspect=16.0 / 9.0)
+        fired.extend(ev.kind for ev in res.events)
+
+    assert fired == ["OPEN_TO_FIST"]
+
+
 def test_gesture_service_catalog_and_defaults(tmp_path: Path) -> None:
     ids = [c["id"] for c in GESTURE_CATALOG]
     assert "PEACE_HOLD" not in ids

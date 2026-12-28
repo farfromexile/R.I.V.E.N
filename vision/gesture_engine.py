@@ -107,7 +107,7 @@ def _analyze_hand(
         d_tip = _dist(pts[tip], wrist, aspect)
         d_pip = _dist(pts[pip], wrist, aspect)
         d_mcp = _dist(pts[mcp], wrist, aspect)
-        return d_tip > d_pip * 1.05 and d_tip > d_mcp * 1.14
+        return d_tip > d_pip * 1.02 and d_tip > d_mcp * 1.08
 
     idx_ext = is_ext(5, 6, 8)
     mid_ext = is_ext(9, 10, 12)
@@ -115,28 +115,38 @@ def _analyze_hand(
     pinky_ext = is_ext(17, 18, 20)
     thumb_ext = (
         _dist(pts[4], pts[17], aspect) > _dist(pts[3], pts[17], aspect) * 1.04
-        and _dist(pts[4], pts[5], aspect) > hand_size * 0.32
+        and _dist(pts[4], pts[5], aspect) > hand_size * 0.34
     )
 
     fingers = (thumb_ext, idx_ext, mid_ext, ring_ext, pinky_ext)
     open_four = sum((idx_ext, mid_ext, ring_ext, pinky_ext))
 
-    # En-boy oranı düzeltilmiş avuç genişliği: dikey açık avuç ~0.70-0.88, yan el ~0.15-0.32
+    # En-boy oranı düzeltilmiş avuç genişliği: dikey açık avuç ~0.70-0.88, eğik ~0.35-0.60, yan el < 0.25
     palm_width = _dist(pts[5], pts[17], aspect)
-    palm_facing = (palm_width / hand_size) > 0.45
+    palm_facing = (palm_width / hand_size) > 0.30
 
-    if open_four == 4 and (thumb_ext or palm_facing):
+    # 4 ana parmak açık VEYA işaret+orta+yüzük açık (NVIDIA Broadcast arka plan bulanıklığında serçe kırpılmasına karşı)
+    if open_four == 4 or (idx_ext and mid_ext and ring_ext and (thumb_ext or palm_facing)):
         pose = "ACIK_EL"
-    elif open_four == 0 and thumb_ext:
-        thumb_dy = pts[4][1] - pts[2][1]
-        if thumb_dy < -hand_size * 0.20:
+    elif open_four == 0:
+        # Gerçek Like/Dislike ayrımı: başparmak ucu hem boğumdan hem işaret kökünden belirgin uzak olmalı (normal yumruk çalmasın)
+        thumb_far = _dist(pts[4], pts[5], aspect) > hand_size * 0.44
+        if (
+            thumb_ext
+            and thumb_far
+            and pts[4][1] < pts[3][1] - hand_size * 0.10
+            and pts[4][1] < pts[5][1] - hand_size * 0.16
+        ):
             pose = "LIKE"
-        elif thumb_dy > hand_size * 0.20:
+        elif (
+            thumb_ext
+            and thumb_far
+            and pts[4][1] > pts[3][1] + hand_size * 0.10
+            and pts[4][1] > pts[5][1] + hand_size * 0.16
+        ):
             pose = "DISLIKE"
         else:
             pose = "YUMRUK"
-    elif open_four == 0 and not thumb_ext:
-        pose = "YUMRUK"
     elif idx_ext and not mid_ext and not ring_ext and not pinky_ext:
         pose = "ISARET"
     else:
@@ -257,27 +267,34 @@ class GestureEngine:
         events: list[GestureEvent] = []
 
         # 1) 5 Parmak Açık -> Yumruk Sıkma (OPEN_TO_FIST)
+        # Tek el varken "SINGLE" anahtarı kullanılır (yumruk kapatırken MediaPipe Sol/Sag etiketini çevirse bile kopmaz)
+        single_mode = len(hands) == 1
         seen_keys: set[str] = set()
         for h in hands:
-            key = h.handedness
+            key = "SINGLE" if single_mode else h.handedness
             seen_keys.add(key)
-            if h.pose == "ACIK_EL" and h.palm_facing:
+            if h.pose == "ACIK_EL":
                 self._open_streak[key] = self._open_streak.get(key, 0) + 1
                 self._fist_streak[key] = 0
-                if self._open_streak[key] >= 3:
+                if self._open_streak[key] >= 2:
                     self._last_open_at[key] = now
             elif h.pose == "YUMRUK":
                 self._fist_streak[key] = self._fist_streak.get(key, 0) + 1
                 self._open_streak[key] = 0
                 open_at = self._last_open_at.get(key, 0.0)
-                if self._fist_streak[key] >= 3 and (now - open_at) <= 1.1:
+                if self._fist_streak[key] >= 2 and (now - open_at) <= 1.4:
                     self._last_open_at[key] = 0.0
+                    self._swipe_trails.clear()
+                    self._swipe_armed_until.clear()
                     if self._can_fire("OPEN_TO_FIST", 1.2, now):
+                        # Yumruk kapanırken/açılırken yanlışlıkla Like tetiklenmesini engelle
+                        self._cooldowns["THUMBS_UP"] = now - 0.5
+                        self._cooldowns["THUMBS_DOWN"] = now - 0.5
                         events.append(
                             GestureEvent(
                                 kind="OPEN_TO_FIST",
-                                label=f"KAPAT / MUTE ({key} El: 5 Parmak -> Yumruk)",
-                                meta={"hand": key},
+                                label=f"KAPAT / MUTE ({h.handedness} El: 5 Parmak -> Yumruk)",
+                                meta={"hand": h.handedness},
                             )
                         )
             else:
@@ -292,7 +309,7 @@ class GestureEngine:
         # 2) İki El Avuç İçi Ekrana Dönük (TWO_HANDS_OPEN)
         two_open = (
             len(hands) == 2
-            and all(h.pose == "ACIK_EL" and h.palm_facing for h in hands)
+            and all(h.pose == "ACIK_EL" for h in hands)
         )
         if two_open:
             self._two_open_last_seen = now
@@ -307,8 +324,8 @@ class GestureEngine:
                             label="CIFT EL ACIK (Avuc Icleri Ekrana Donuk)",
                         )
                     )
-        elif self._two_open_since is not None and (now - self._two_open_last_seen) <= 0.22:
-            # 1-2 karelik anlık takip kopmalarında sayacı sıfırlama
+        elif self._two_open_since is not None and (now - self._two_open_last_seen) <= 0.28:
+            # Kısa kare kopmalarında (NVIDIA Broadcast / 2 el takibi) sayacı sıfırlama
             pass
         else:
             self._two_open_since = None
@@ -316,46 +333,62 @@ class GestureEngine:
 
         # 3) 5 Parmak Avuç İçi -> Sağa / Sola İtme (PALM_SWIPE_RIGHT / PALM_SWIPE_LEFT)
         two_open_grace = two_open or (
-            self._two_open_since is not None and (now - self._two_open_last_seen) <= 0.22
+            self._two_open_since is not None and (now - self._two_open_last_seen) <= 0.28
         )
         if not two_open_grace and len(hands) == 1:
             h = hands[0]
-            key = h.handedness
-            open_main = sum(h.fingers[1:])  # işaret, orta, yüzük, serçe
-            if h.pose == "ACIK_EL" and h.palm_facing and self._open_streak.get(key, 0) >= 2:
-                self._swipe_armed_until[key] = now + 0.55
+            skey = "SINGLE"
+            if h.pose == "ACIK_EL" and self._open_streak.get(skey, 0) >= 2:
+                self._swipe_armed_until[skey] = now + 0.85
 
-            armed = now <= self._swipe_armed_until.get(key, 0.0)
-            if armed and open_main >= 3:
-                trail = self._swipe_trails.setdefault(key, deque(maxlen=24))
+            armed = now <= self._swipe_armed_until.get(skey, 0.0)
+            if armed and h.pose not in ("YUMRUK", "ISARET"):
+                trail = self._swipe_trails.setdefault(skey, deque(maxlen=28))
                 cx, cy = h.palm_center
                 trail.append((now, cx, cy))
-                while trail and (now - trail[0][0]) > 0.48:
+                while trail and (now - trail[0][0]) > 0.55:
                     trail.popleft()
 
                 if len(trail) >= 3:
-                    ref_t, ref_x, ref_y = trail[0]
-                    dt = now - ref_t
-                    dx = cx - ref_x
-                    dy = cy - ref_y
-                    # En-boy oranı uyumlu itme eşiği (~ekran genişliğinin %14-%22'si)
-                    min_dx = max(0.14, min(0.22, (h.hand_size / max(1.0, aspect)) * 1.15))
-                    if (
-                        0.05 <= dt <= 0.48
-                        and abs(dx) >= min_dx
-                        and abs(dx) * aspect >= abs(dy) * 1.5
-                        and (abs(dx) / dt) >= 0.30
-                    ):
+                    # İtme öncesi hafif geri çekilme (wind-up) olsa bile doğru algılamak için penceredeki min/max X noktalarına bak
+                    min_pt = min(trail, key=lambda p: p[1])
+                    max_pt = max(trail, key=lambda p: p[1])
+                    dx_right = cx - min_pt[1]
+                    dt_right = now - min_pt[0]
+                    dy_right = cy - min_pt[2]
+
+                    dx_left = cx - max_pt[1]  # negatif değer
+                    dt_left = now - max_pt[0]
+                    dy_left = cy - max_pt[2]
+
+                    min_dx = 0.105  # Ekran genişliğinin ~%10.5'i kadar rahat itme
+                    right_ok = (
+                        dt_right >= 0.04
+                        and dt_right <= 0.55
+                        and dx_right >= min_dx
+                        and (dx_right * aspect) >= abs(dy_right) * 1.25
+                        and (dx_right / dt_right) >= 0.24
+                    )
+                    left_ok = (
+                        dt_left >= 0.04
+                        and dt_left <= 0.55
+                        and (-dx_left) >= min_dx
+                        and ((-dx_left) * aspect) >= abs(dy_left) * 1.25
+                        and ((-dx_left) / dt_left) >= 0.24
+                    )
+
+                    if right_ok or left_ok:
                         # Ortak PALM_SWIPE bekleme süresi: el ortaya dönerken ters tetiklenmeyi engeller
                         if self._can_fire("PALM_SWIPE", 1.15, now):
                             trail.clear()
-                            self._swipe_armed_until[key] = 0.0
-                            if dx > 0:
+                            self._swipe_armed_until[skey] = 0.0
+                            self._last_open_at[skey] = 0.0
+                            if right_ok and (not left_ok or dx_right >= -dx_left):
                                 events.append(
                                     GestureEvent(
                                         kind="PALM_SWIPE_RIGHT",
                                         label="SAGA ITME (Sonraki Sarki)",
-                                        meta={"hand": key, "dx": round(dx, 3)},
+                                        meta={"hand": h.handedness, "dx": round(dx_right, 3)},
                                     )
                                 )
                             else:
@@ -363,12 +396,11 @@ class GestureEngine:
                                     GestureEvent(
                                         kind="PALM_SWIPE_LEFT",
                                         label="SOLA ITME (Onceki Sarki)",
-                                        meta={"hand": key, "dx": round(dx, 3)},
+                                        meta={"hand": h.handedness, "dx": round(dx_left, 3)},
                                     )
                                 )
-            else:
-                if key in self._swipe_trails:
-                    self._swipe_trails[key].clear()
+            elif not armed:
+                self._swipe_trails.clear()
         else:
             self._swipe_trails.clear()
             self._swipe_armed_until.clear()

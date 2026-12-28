@@ -260,6 +260,7 @@ class GestureService:
         self._camera_name: str = "Camera (NVIDIA Broadcast)"
         self._mappings: dict[str, dict[str, Any]] = {}
         self._recent_events: deque[dict[str, Any]] = deque(maxlen=25)
+        self._detected_hands: list[dict[str, Any]] = []
         self._fps: float = 0.0
         self._last_error: str | None = None
 
@@ -302,6 +303,7 @@ class GestureService:
                 "camera_name": self._camera_name,
                 "fps": round(self._fps, 1),
                 "last_error": self._last_error,
+                "detected_hands": list(self._detected_hands),
                 "recent_events": list(self._recent_events),
             }
 
@@ -468,6 +470,18 @@ class GestureService:
                 self._fps = self._fps * 0.85 + (1.0 / dt) * 0.15
                 prev = now
 
+                hand_summary = [
+                    {
+                        "hand": h.handedness,
+                        "pose": h.pose,
+                        "open_fingers": sum(1 for f in h.fingers if f),
+                        "palm_facing": h.palm_facing,
+                    }
+                    for h in res.hands
+                ]
+                with self._lock:
+                    self._detected_hands = hand_summary
+
                 for ev in res.events:
                     self._dispatch_event(ev)
         except Exception as exc:
@@ -482,6 +496,7 @@ class GestureService:
             with self._lock:
                 self._running = False
                 self._fps = 0.0
+                self._detected_hands = []
 
     def _dispatch_event(self, ev: GestureEvent) -> None:
         if ev.kind == "VOLUME_UP":

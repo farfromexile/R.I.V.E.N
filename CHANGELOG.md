@@ -1,5 +1,15 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## [0.9.2] - 2026-12-28 — 5 Parmak & Sağa/Sola İtme Algılama İyileştirmesi
+### Düzeltildi / Eklendi
+- **5 Parmak Algılama & Etiket Kararlılığı (`vision/gesture_engine.py`):**
+  - Tek el varken `OPEN_TO_FIST` ve `PALM_SWIPE` takibi MediaPipe `Sol`/`Sag` etiket dönmelerinden etkilenmeyecek şekilde birleştirildi.
+  - Sağa/sola itme öncesi hafif geri çekilme (wind-up) ve itme sırasında parmakların kısmen bükülmesi/eğilmesi durumları için pencere içi min/max X takibi + `0.105` eşik + `0.85 sn` hazır kalma süresi eklendi.
+  - Normal yumruk kapatırken başparmağın yanlışlıkla `LIKE` (`THUMBS_UP`) olarak okunması önlendi.
+  - NVIDIA Broadcast arka plan bulanıklığında serçe parmağın kırpılmasına karşı `ACIK_EL` esnekliği ve `0.30` eğik avuç toleransı eklendi.
+- **Canlı Algılama Göstergesi (`vision/gesture_service.py`, `flutter_app/lib/screens/gestures_screen.dart`):**
+  - `/api/gestures/status` çıktısına `detected_hands` eklendi; **El Kontrolü** üst kartında kameranın o an gördüğü eller ve pozlar (`Sag: ACIK_EL (5/5)` vb.) canlı gösteriliyor.
+
 ## [0.9.1] - 2026-12-28 — El Hareketi Düzeltmeleri (Sağa/Sola İtme, Çift El & pycaw)
 ### Değişti / Düzeltildi
 - **Zafer (`PEACE_HOLD`) Kaldırıldı → Avuç İçi Sağa/Sola İtme (`PALM_SWIPE_RIGHT` / `PALM_SWIPE_LEFT`):**

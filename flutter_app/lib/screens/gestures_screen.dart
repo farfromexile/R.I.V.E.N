@@ -90,6 +90,7 @@ class _GesturesScreenState extends State<GesturesScreen> {
 
   List<Map<String, dynamic>> _items = [];
   List<Map<String, dynamic>> _recentEvents = const [];
+  List<Map<String, dynamic>> _detectedHands = const [];
   final Map<String, TextEditingController> _targetCtrls = {};
   Timer? _statusTimer;
 
@@ -97,7 +98,7 @@ class _GesturesScreenState extends State<GesturesScreen> {
   void initState() {
     super.initState();
     unawaited(_loadAll());
-    _statusTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+    _statusTimer = Timer.periodic(const Duration(milliseconds: 1200), (_) {
       if (mounted) unawaited(_refreshStatusOnly());
     });
   }
@@ -167,6 +168,15 @@ class _GesturesScreenState extends State<GesturesScreen> {
   void _applyStatus(Map<String, dynamic> st) {
     _running = st['running'] == true;
     _fps = (st['fps'] as num?)?.toDouble() ?? 0.0;
+    final dh = st['detected_hands'];
+    if (dh is List) {
+      _detectedHands = dh
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    } else {
+      _detectedHands = const [];
+    }
     final evs = st['recent_events'];
     if (evs is List) {
       _recentEvents = evs
@@ -389,7 +399,16 @@ class _GesturesScreenState extends State<GesturesScreen> {
                       color: _running ? CrimsonColors.acid : CrimsonColors.textPrimary,
                     ),
                   ),
-                  Text(_selectedCameraName, style: CrimsonTextStyles.muted),
+                  Text(
+                    _running
+                        ? (_detectedHands.isEmpty
+                            ? '$_selectedCameraName • El bekleniyor...'
+                            : '$_selectedCameraName • ${_detectedHands.map((h) => '${h['hand']}: ${h['pose']} (${h['open_fingers']}/5)').join(' | ')}')
+                        : _selectedCameraName,
+                    style: CrimsonTextStyles.muted.copyWith(
+                      color: _detectedHands.isNotEmpty ? CrimsonColors.cyan : null,
+                    ),
+                  ),
                 ],
               ),
             ],
