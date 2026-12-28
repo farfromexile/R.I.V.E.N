@@ -47,8 +47,11 @@ class WindowsVolumeBridge:
             from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
 
             devices = AudioUtilities.GetSpeakers()
-            interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-            self._volume = cast(interface, POINTER(IAudioEndpointVolume))
+            if hasattr(devices, "EndpointVolume"):
+                self._volume = devices.EndpointVolume
+            else:
+                interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+                self._volume = cast(interface, POINTER(IAudioEndpointVolume))
             self.available = True
         except Exception as exc:
             print(f"[uyari] pycaw baslatilamadi (sadece demo sesi aktif): {exc}")
@@ -157,9 +160,13 @@ def main() -> int:
                     flash_text = "CIFT EL ACIK ALGILANDI!"
                     flash_color = COL_CYAN
                     flash_until = now + 2.0
-                elif ev.kind == "PEACE_HOLD":
-                    flash_text = "ZAFER JESTI TETIKLENDI!"
-                    flash_color = COL_LIME
+                elif ev.kind == "PALM_SWIPE_RIGHT":
+                    flash_text = "SAGA ITME -> SONRAKI SARKI!"
+                    flash_color = COL_CYAN
+                    flash_until = now + 1.5
+                elif ev.kind == "PALM_SWIPE_LEFT":
+                    flash_text = "SOLA ITME -> ONCEKI SARKI!"
+                    flash_color = COL_CORAL
                     flash_until = now + 1.5
                 elif ev.kind == "THUMBS_UP":
                     flash_text = "ONAYLANDI! (LIKE / THUMBS UP)"
@@ -239,7 +246,7 @@ def main() -> int:
             # Alt olay günlüğü + rehber
             cv2.putText(
                 frame,
-                "Jestler: [5->Yumruk]: Kapat/Mute | [2 El]: Cift El | [Isaret Daire]: Ses | [Like/Dislike]: Onay/Red | [Zafer]: Kisayol",
+                "Jestler: [5->Yumruk]: Kapat/Mute | [2 El Avuc]: Cift El | [Avuc Saga/Sola It]: Sonraki/Onceki Sarki | [Isaret Daire]: Ses | [Like/Dislike]: Onay/Red",
                 (16, h - 118), cv2.FONT_HERSHEY_SIMPLEX, 0.48, COL_LIME, 1, cv2.LINE_AA,
             )
             for row_i, (ts, msg) in enumerate(event_log):

@@ -1,5 +1,16 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## [0.9.1] - 2026-12-28 — El Hareketi Düzeltmeleri (Sağa/Sola İtme, Çift El & pycaw)
+### Değişti / Düzeltildi
+- **Zafer (`PEACE_HOLD`) Kaldırıldı → Avuç İçi Sağa/Sola İtme (`PALM_SWIPE_RIGHT` / `PALM_SWIPE_LEFT`):**
+  - 5 parmak avuç içi gösterildikten sonra sağa itme → `media_next` (sonraki şarkı), sola itme → `media_prev` (önceki şarkı); el merkeze dönerken ters tetiklenmeyi engelleyen ortak `1.15s` soğuma süresi eklendi.
+- **İki El Avuç İçi (`TWO_HANDS_OPEN`) Algılama Düzeltmesi (`vision/gesture_engine.py`):**
+  - 16:9 widescreen karelerde normalize `(x, y)` koordinatlarının yatay mesafeleri `9/16` oranında daraltması yüzünden `palm_facing` ve `thumb_ext` koşullarının başarısız olması en-boy oranı (`aspect = w / h`) düzeltmesiyle giderildi.
+  - MediaPipe 2-el takip güven eşiği `0.45` yapıldı, `0.22s` anlık kare kopma toleransı ve `0.35s` tutma süresi eklendi.
+- **BMW Ses Halkası (`pycaw` `AudioDevice.EndpointVolume` Uyumluluğu):**
+  - Yeni `pycaw` sürümlerindeki `'AudioDevice' object has no attribute 'Activate'` hatası `vision/gesture_service.py` ve `scripts/gesture_demo.py` içinde `.EndpointVolume` öncelikli (+ `.Activate` geriye dönük uyumlu) olacak şekilde giderildi.
+- **Testler:** `tests/test_gestures.py` (16:9 açık avuç, çift el toleransı, sağa/sola itme & rebound koruması, katalog doğrulaması) eklendi.
+
 ## [0.9.0] - 2026-12-28 — El Hareketleri (Air Gestures) & Public Güvenlik Temizliği
 ### Eklendi
 - **El Hareketi ile Kontrol (`vision/`, `backend/api/gestures.py`, `flutter_app/lib/screens/gestures_screen.dart`):**

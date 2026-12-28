@@ -1,11 +1,12 @@
 """Riven El Hareketi (Air Gestures) Algılama Motoru.
 
 MediaPipe Tasks API (HandLandmarker) kullanarak:
-- İki ele kadar eşzamanlı el takibi
+- İki ele kadar eşzamanlı el takibi (16:9 en-boy oranı düzeltmeli)
 - 5 Parmak Açık -> Yumruk Sıkma geçişi (OBS Kamera/Mikrofon Kapatma gibi aksiyonlar için)
 - Çift El Avuç İçi Ekrana Dönük (Özel komut / mod aktivasyonu)
+- 5 Parmak Avuç İçi -> Sağa / Sola İtme (Sonraki / Önceki şarkı)
 - BMW Tarzı İşaret Parmağı Dairesel Ses Kontrolü (Saat yönü: artır, tersi: kıs)
-- Zafer (Peace) jesti (kısayol / sonraki parça)
+- Like / Dislike (Onay / Red)
 """
 
 from __future__ import annotations
@@ -65,14 +66,15 @@ class HandSnapshot:
     handedness: str  # "Sol" | "Sag"
     landmarks: list[tuple[float, float]]
     fingers: tuple[bool, bool, bool, bool, bool]  # [basparmak, isaret, orta, yuzuk, serce]
-    pose: str  # ACIK_EL | YUMRUK | ISARET | ZAFER | DIGER
+    pose: str  # ACIK_EL | YUMRUK | ISARET | LIKE | DISLIKE | DIGER
     palm_facing: bool
     palm_center: tuple[float, float]
+    hand_size: float = 0.2
 
 
 @dataclass
 class GestureEvent:
-    kind: str  # OPEN_TO_FIST | TWO_HANDS_OPEN | VOLUME_UP | VOLUME_DOWN | PEACE_HOLD
+    kind: str  # OPEN_TO_FIST | TWO_HANDS_OPEN | PALM_SWIPE_RIGHT | PALM_SWIPE_LEFT | VOLUME_UP | VOLUME_DOWN | THUMBS_UP | THUMBS_DOWN
     label: str
     timestamp: float = field(default_factory=time.time)
     meta: dict[str, Any] = field(default_factory=dict)
@@ -88,39 +90,48 @@ class FrameResult:
     dial_trail: list[tuple[float, float]] = field(default_factory=list)
 
 
-def _dist(a: tuple[float, float], b: tuple[float, float]) -> float:
-    return math.hypot(a[0] - b[0], a[1] - b[1])
+def _dist(a: tuple[float, float], b: tuple[float, float], aspect: float = 1.0) -> float:
+    return math.hypot((a[0] - b[0]) * aspect, a[1] - b[1])
 
 
-def _analyze_hand(hand_id: int, handedness: str, pts: list[tuple[float, float]]) -> HandSnapshot:
+def _analyze_hand(
+    hand_id: int,
+    handedness: str,
+    pts: list[tuple[float, float]],
+    aspect: float = 16.0 / 9.0,
+) -> HandSnapshot:
     wrist = pts[0]
-    hand_size = max(1e-4, _dist(wrist, pts[9]))
+    hand_size = max(1e-4, _dist(wrist, pts[9], aspect))
 
     def is_ext(mcp: int, pip: int, tip: int) -> bool:
-        d_tip = _dist(pts[tip], wrist)
-        d_pip = _dist(pts[pip], wrist)
-        d_mcp = _dist(pts[mcp], wrist)
-        return d_tip > d_pip * 1.08 and d_tip > d_mcp * 1.18
+        d_tip = _dist(pts[tip], wrist, aspect)
+        d_pip = _dist(pts[pip], wrist, aspect)
+        d_mcp = _dist(pts[mcp], wrist, aspect)
+        return d_tip > d_pip * 1.05 and d_tip > d_mcp * 1.14
 
     idx_ext = is_ext(5, 6, 8)
     mid_ext = is_ext(9, 10, 12)
     ring_ext = is_ext(13, 14, 16)
     pinky_ext = is_ext(17, 18, 20)
     thumb_ext = (
-        _dist(pts[4], pts[17]) > _dist(pts[3], pts[17]) * 1.06
-        and _dist(pts[4], pts[5]) > hand_size * 0.38
+        _dist(pts[4], pts[17], aspect) > _dist(pts[3], pts[17], aspect) * 1.04
+        and _dist(pts[4], pts[5], aspect) > hand_size * 0.32
     )
 
     fingers = (thumb_ext, idx_ext, mid_ext, ring_ext, pinky_ext)
     open_four = sum((idx_ext, mid_ext, ring_ext, pinky_ext))
 
-    if open_four == 4 and thumb_ext:
+    # En-boy oranı düzeltilmiş avuç genişliği: dikey açık avuç ~0.70-0.88, yan el ~0.15-0.32
+    palm_width = _dist(pts[5], pts[17], aspect)
+    palm_facing = (palm_width / hand_size) > 0.45
+
+    if open_four == 4 and (thumb_ext or palm_facing):
         pose = "ACIK_EL"
     elif open_four == 0 and thumb_ext:
         thumb_dy = pts[4][1] - pts[2][1]
-        if thumb_dy < -hand_size * 0.22:
+        if thumb_dy < -hand_size * 0.20:
             pose = "LIKE"
-        elif thumb_dy > hand_size * 0.22:
+        elif thumb_dy > hand_size * 0.20:
             pose = "DISLIKE"
         else:
             pose = "YUMRUK"
@@ -128,13 +139,8 @@ def _analyze_hand(hand_id: int, handedness: str, pts: list[tuple[float, float]])
         pose = "YUMRUK"
     elif idx_ext and not mid_ext and not ring_ext and not pinky_ext:
         pose = "ISARET"
-    elif idx_ext and mid_ext and not ring_ext and not pinky_ext:
-        pose = "ZAFER"
     else:
         pose = "DIGER"
-
-    palm_width = _dist(pts[5], pts[17])
-    palm_facing = (palm_width / hand_size) > 0.45
 
     palm_center = (
         (pts[0][0] + pts[5][0] + pts[9][0] + pts[13][0] + pts[17][0]) / 5.0,
@@ -149,6 +155,7 @@ def _analyze_hand(hand_id: int, handedness: str, pts: list[tuple[float, float]])
         pose=pose,
         palm_facing=palm_facing,
         palm_center=palm_center,
+        hand_size=hand_size,
     )
 
 
@@ -165,9 +172,9 @@ class GestureEngine:
             base_options=base_options,
             running_mode=mp_vision.RunningMode.VIDEO,
             num_hands=2,
-            min_hand_detection_confidence=0.6,
-            min_hand_presence_confidence=0.55,
-            min_tracking_confidence=0.55,
+            min_hand_detection_confidence=0.45,
+            min_hand_presence_confidence=0.45,
+            min_tracking_confidence=0.45,
         )
         self._detector = mp_vision.HandLandmarker.create_from_options(options)
         self._start_ts = time.monotonic()
@@ -179,13 +186,16 @@ class GestureEngine:
         self._fist_streak: dict[str, int] = {}
         self._cooldowns: dict[str, float] = {}
 
-        # Çift el açık tutma durumu
+        # Çift el açık tutma durumu (kısa kare kopmalarına toleranslı)
         self._two_open_since: float | None = None
+        self._two_open_last_seen: float = 0.0
         self._two_open_fired: bool = False
 
-        # Zafer (Peace), Like ve Dislike tutma durumları
-        self._peace_since: float | None = None
-        self._peace_fired: bool = False
+        # 5 Parmak Avuç İçi -> Sağa / Sola İtme (PALM_SWIPE_RIGHT / LEFT)
+        self._swipe_trails: dict[str, deque[tuple[float, float, float]]] = {}
+        self._swipe_armed_until: dict[str, float] = {}
+
+        # Like ve Dislike tutma durumları
         self._like_since: float | None = None
         self._like_fired: bool = False
         self._dislike_since: float | None = None
@@ -214,6 +224,9 @@ class GestureEngine:
             ts_ms = self._last_ms + 1
         self._last_ms = ts_ms
 
+        fh, fw = bgr_frame.shape[:2]
+        aspect = (fw / float(fh)) if fh > 0 else (16.0 / 9.0)
+
         rgb = cv2.cvtColor(bgr_frame, cv2.COLOR_BGR2RGB)
         mp_img = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
         result = self._detector.detect_for_video(mp_img, ts_ms)
@@ -227,7 +240,19 @@ class GestureEngine:
                 # Kare yatay çevrili (ayna) olduğundan etiket okunurluğunu sadeleştir
                 tr_label = "Sol" if raw_label == "Right" else "Sag"
                 pts = [(lm.x, lm.y) for lm in lm_list]
-                hands.append(_analyze_hand(i, tr_label, pts))
+                hands.append(_analyze_hand(i, tr_label, pts, aspect=aspect))
+
+        return self.process_hands(hands, now=now, aspect=aspect)
+
+    def process_hands(
+        self,
+        hands: list[HandSnapshot],
+        now: float | None = None,
+        aspect: float = 16.0 / 9.0,
+    ) -> FrameResult:
+        """Algılanan el anlık görüntülerinden jest olaylarını üretir."""
+        if now is None:
+            now = time.monotonic()
 
         events: list[GestureEvent] = []
 
@@ -270,9 +295,10 @@ class GestureEngine:
             and all(h.pose == "ACIK_EL" and h.palm_facing for h in hands)
         )
         if two_open:
+            self._two_open_last_seen = now
             if self._two_open_since is None:
                 self._two_open_since = now
-            elif not self._two_open_fired and (now - self._two_open_since) >= 0.45:
+            elif not self._two_open_fired and (now - self._two_open_since) >= 0.35:
                 self._two_open_fired = True
                 if self._can_fire("TWO_HANDS_OPEN", 1.5, now):
                     events.append(
@@ -281,30 +307,74 @@ class GestureEngine:
                             label="CIFT EL ACIK (Avuc Icleri Ekrana Donuk)",
                         )
                     )
+        elif self._two_open_since is not None and (now - self._two_open_last_seen) <= 0.22:
+            # 1-2 karelik anlık takip kopmalarında sayacı sıfırlama
+            pass
         else:
             self._two_open_since = None
             self._two_open_fired = False
 
-        # 3) Zafer (PEACE) 0.55 sn tutma
-        has_peace = any(h.pose == "ZAFER" for h in hands) and not two_open
-        if has_peace:
-            if self._peace_since is None:
-                self._peace_since = now
-            elif not self._peace_fired and (now - self._peace_since) >= 0.55:
-                self._peace_fired = True
-                if self._can_fire("PEACE_HOLD", 1.2, now):
-                    events.append(
-                        GestureEvent(
-                            kind="PEACE_HOLD",
-                            label="ZAFER JESTI (Kisa Yol / Sonraki Parca)",
-                        )
-                    )
+        # 3) 5 Parmak Avuç İçi -> Sağa / Sola İtme (PALM_SWIPE_RIGHT / PALM_SWIPE_LEFT)
+        two_open_grace = two_open or (
+            self._two_open_since is not None and (now - self._two_open_last_seen) <= 0.22
+        )
+        if not two_open_grace and len(hands) == 1:
+            h = hands[0]
+            key = h.handedness
+            open_main = sum(h.fingers[1:])  # işaret, orta, yüzük, serçe
+            if h.pose == "ACIK_EL" and h.palm_facing and self._open_streak.get(key, 0) >= 2:
+                self._swipe_armed_until[key] = now + 0.55
+
+            armed = now <= self._swipe_armed_until.get(key, 0.0)
+            if armed and open_main >= 3:
+                trail = self._swipe_trails.setdefault(key, deque(maxlen=24))
+                cx, cy = h.palm_center
+                trail.append((now, cx, cy))
+                while trail and (now - trail[0][0]) > 0.48:
+                    trail.popleft()
+
+                if len(trail) >= 3:
+                    ref_t, ref_x, ref_y = trail[0]
+                    dt = now - ref_t
+                    dx = cx - ref_x
+                    dy = cy - ref_y
+                    # En-boy oranı uyumlu itme eşiği (~ekran genişliğinin %14-%22'si)
+                    min_dx = max(0.14, min(0.22, (h.hand_size / max(1.0, aspect)) * 1.15))
+                    if (
+                        0.05 <= dt <= 0.48
+                        and abs(dx) >= min_dx
+                        and abs(dx) * aspect >= abs(dy) * 1.5
+                        and (abs(dx) / dt) >= 0.30
+                    ):
+                        # Ortak PALM_SWIPE bekleme süresi: el ortaya dönerken ters tetiklenmeyi engeller
+                        if self._can_fire("PALM_SWIPE", 1.15, now):
+                            trail.clear()
+                            self._swipe_armed_until[key] = 0.0
+                            if dx > 0:
+                                events.append(
+                                    GestureEvent(
+                                        kind="PALM_SWIPE_RIGHT",
+                                        label="SAGA ITME (Sonraki Sarki)",
+                                        meta={"hand": key, "dx": round(dx, 3)},
+                                    )
+                                )
+                            else:
+                                events.append(
+                                    GestureEvent(
+                                        kind="PALM_SWIPE_LEFT",
+                                        label="SOLA ITME (Onceki Sarki)",
+                                        meta={"hand": key, "dx": round(dx, 3)},
+                                    )
+                                )
+            else:
+                if key in self._swipe_trails:
+                    self._swipe_trails[key].clear()
         else:
-            self._peace_since = None
-            self._peace_fired = False
+            self._swipe_trails.clear()
+            self._swipe_armed_until.clear()
 
         # 3b) Like (THUMBS_UP) 0.55 sn tutma -> Onayla
-        has_like = any(h.pose == "LIKE" for h in hands) and not two_open
+        has_like = any(h.pose == "LIKE" for h in hands) and not two_open_grace
         if has_like:
             if self._like_since is None:
                 self._like_since = now
@@ -322,7 +392,7 @@ class GestureEngine:
             self._like_fired = False
 
         # 3c) Dislike (THUMBS_DOWN) 0.55 sn tutma -> Reddet
-        has_dislike = any(h.pose == "DISLIKE" for h in hands) and not two_open
+        has_dislike = any(h.pose == "DISLIKE" for h in hands) and not two_open_grace
         if has_dislike:
             if self._dislike_since is None:
                 self._dislike_since = now
@@ -351,12 +421,12 @@ class GestureEngine:
                 cx = sum(p[0] for p in self._dial_points) / len(self._dial_points)
                 cy = sum(p[1] for p in self._dial_points) / len(self._dial_points)
                 dial_center = (cx, cy)
-                radii = [math.hypot(p[0] - cx, p[1] - cy) for p in self._dial_points]
+                radii = [math.hypot((p[0] - cx) * aspect, p[1] - cy) for p in self._dial_points]
                 avg_r = sum(radii) / len(radii)
 
                 # Parmak gerçekten belirli bir çapta daire çiziyorsa açıyı hesapla
-                if avg_r >= 0.022:
-                    angle = math.atan2(tip[1] - cy, tip[0] - cx)
+                if avg_r >= 0.028:
+                    angle = math.atan2(tip[1] - cy, (tip[0] - cx) * aspect)
                     if self._dial_prev_angle is not None:
                         delta = angle - self._dial_prev_angle
                         # -pi..pi sarma düzeltmesi

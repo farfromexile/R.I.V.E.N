@@ -1,7 +1,7 @@
 """Riven El Hareketi (Air Gestures) Kalıcı Eşleştirme ve Arka Plan Servisi.
 
-Her el hareketini (OPEN_TO_FIST, TWO_HANDS_OPEN, THUMBS_UP, THUMBS_DOWN, PEACE_HOLD,
-VOLUME_DIAL) kullanıcının seçtiği aksiyona bağlar:
+Her el hareketini (OPEN_TO_FIST, TWO_HANDS_OPEN, PALM_SWIPE_RIGHT, PALM_SWIPE_LEFT,
+THUMBS_UP, THUMBS_DOWN, VOLUME_DIAL) kullanıcının seçtiği aksiyona bağlar:
   - play_media   : MP3 / WAV / MP4 dosyasını oynatır
   - hotkey       : Windows klavye kısayolu gönderir (OBS sahne/kamera/mikrofon vb.)
   - volume_dial  : BMW tarzı Windows ses artır/kıs (pycaw)
@@ -42,7 +42,17 @@ GESTURE_CATALOG: list[dict[str, str]] = [
     {
         "id": "TWO_HANDS_OPEN",
         "title": "İki El Avuç İçi",
-        "description": "İki elin avuç içini ekrana 0.5 sn gösterme (MP3/MP4 oynat, sahne vb.)",
+        "description": "İki elin avuç içini ekrana 0.35 sn gösterme (MP3/MP4 oynat, oynat/duraklat vb.)",
+    },
+    {
+        "id": "PALM_SWIPE_RIGHT",
+        "title": "Avuç İçi -> Sağa İtme",
+        "description": "5 parmak avuç içini gösterip sağa itme (sonraki şarkı vb.)",
+    },
+    {
+        "id": "PALM_SWIPE_LEFT",
+        "title": "Avuç İçi -> Sola İtme",
+        "description": "5 parmak avuç içini gösterip sola itme (önceki şarkı vb.)",
     },
     {
         "id": "VOLUME_DIAL",
@@ -59,11 +69,6 @@ GESTURE_CATALOG: list[dict[str, str]] = [
         "title": "Dislike (Başparmak Aşağı)",
         "description": "Reddetme, iptal veya durdurma",
     },
-    {
-        "id": "PEACE_HOLD",
-        "title": "Zafer (✌️)",
-        "description": "0.55 sn tutma (sonraki parça, kısayol vb.)",
-    },
 ]
 
 DEFAULT_MAPPINGS: dict[str, dict[str, Any]] = {
@@ -78,6 +83,18 @@ DEFAULT_MAPPINGS: dict[str, dict[str, Any]] = {
         "action_type": "play_media",
         "target": "",
         "label": "MP3 / MP4 Dosyası Oynat",
+    },
+    "PALM_SWIPE_RIGHT": {
+        "enabled": True,
+        "action_type": "hotkey",
+        "target": "media_next",
+        "label": "Sonraki Şarkı",
+    },
+    "PALM_SWIPE_LEFT": {
+        "enabled": True,
+        "action_type": "hotkey",
+        "target": "media_prev",
+        "label": "Önceki Şarkı",
     },
     "VOLUME_DIAL": {
         "enabled": True,
@@ -96,12 +113,6 @@ DEFAULT_MAPPINGS: dict[str, dict[str, Any]] = {
         "action_type": "hotkey",
         "target": "esc",
         "label": "Reddet / İptal (Esc)",
-    },
-    "PEACE_HOLD": {
-        "enabled": True,
-        "action_type": "hotkey",
-        "target": "media_next",
-        "label": "Sonraki Medya Parçası",
     },
 }
 
@@ -207,8 +218,11 @@ class _VolumeController:
             comtypes.CoInitialize()
             try:
                 devices = AudioUtilities.GetSpeakers()
-                interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-                vol = cast(interface, POINTER(IAudioEndpointVolume))
+                if hasattr(devices, "EndpointVolume"):
+                    vol = devices.EndpointVolume
+                else:
+                    interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+                    vol = cast(interface, POINTER(IAudioEndpointVolume))
                 return fn(vol)
             finally:
                 comtypes.CoUninitialize()

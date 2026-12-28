@@ -61,10 +61,11 @@ class _GestureVisual {
 const _gestureVisuals = <String, _GestureVisual>{
   'OPEN_TO_FIST': _GestureVisual('✋✊', CrimsonColors.crimson),
   'TWO_HANDS_OPEN': _GestureVisual('🙌', CrimsonColors.cyan),
+  'PALM_SWIPE_RIGHT': _GestureVisual('🤚➡️', CrimsonColors.cyan),
+  'PALM_SWIPE_LEFT': _GestureVisual('⬅️🤚', CrimsonColors.flame),
   'VOLUME_DIAL': _GestureVisual('☝️🔄', CrimsonColors.acid),
   'THUMBS_UP': _GestureVisual('👍', CrimsonColors.acid),
   'THUMBS_DOWN': _GestureVisual('👎', CrimsonColors.crimson),
-  'PEACE_HOLD': _GestureVisual('✌️', CrimsonColors.flame),
 };
 
 class GesturesScreen extends StatefulWidget {
