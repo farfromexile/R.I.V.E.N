@@ -86,7 +86,7 @@ class SpotifyClient:
             client_id=self.client_id,
             client_secret=self.client_secret,
             redirect_uri=self.redirect_uri,
-            scope="user-modify-playback-state user-read-playback-state",
+            scope="user-modify-playback-state user-read-playback-state playlist-read-private playlist-read-collaborative",
             open_browser=False,
         )
         token_info = auth_manager.refresh_access_token(self.refresh_token)
@@ -220,6 +220,133 @@ class SpotifyClient:
                 "error": "spotify_api_error",
                 "detail": str(exc),
                 "message": f"Spotify oynatma sırasında hata oluştu: {exc}",
+            }
+
+    @staticmethod
+    def _norm_tr(text: str) -> str:
+        s = (text or "").replace("I", "ı").replace("İ", "i").lower().strip()
+        table = str.maketrans("çğıöşü", "cgiosu")
+        return " ".join(s.translate(table).split())
+
+    def play_playlist(self, query: str) -> dict[str, Any]:
+        """Kullanıcının kendi playlistlerinde (veya genel aramada) bulup aktif cihazda oynatır."""
+        cleaned = (query or "").strip()
+        if not cleaned:
+            return {
+                "ok": False,
+                "error": "empty_query",
+                "message": "Oynatılacak çalma listesi adı boş olamaz.",
+            }
+        if not self.is_configured():
+            return self._missing_config_response()
+        if spotipy is None and httpx is None:
+            return self._missing_dependency_response()
+
+        target_norm = self._norm_tr(cleaned)
+        try:
+            sp = self._get_spotipy() if spotipy is not None else None
+            chosen: dict[str, Any] | None = None
+
+            if sp is not None:
+                # 1) Kullanıcının kendi kütüphanesindeki çalma listelerinde ara
+                offset = 0
+                best_partial: dict[str, Any] | None = None
+                while offset < 200:
+                    page = sp.current_user_playlists(limit=50, offset=offset)
+                    items = page.get("items") or []
+                    if not items:
+                        break
+                    for pl in items:
+                        if not isinstance(pl, dict):
+                            continue
+                        name_norm = self._norm_tr(str(pl.get("name") or ""))
+                        if name_norm == target_norm:
+                            chosen = pl
+                            break
+                        if best_partial is None and (target_norm in name_norm or name_norm in target_norm):
+                            best_partial = pl
+                    if chosen is not None or not page.get("next"):
+                        break
+                    offset += 50
+                if chosen is None:
+                    chosen = best_partial
+
+                # 2) Kütüphanede bulunamadıysa genel Spotify çalma listesi araması
+                if chosen is None:
+                    res = sp.search(q=cleaned, type="playlist", limit=5)
+                    items = (res.get("playlists") or {}).get("items") or []
+                    if items:
+                        chosen = next(
+                            (p for p in items if isinstance(p, dict) and p.get("uri")),
+                            None,
+                        )
+
+                if not chosen or not chosen.get("uri"):
+                    return {
+                        "ok": False,
+                        "error": "playlist_not_found",
+                        "query": cleaned,
+                        "message": f"'{cleaned}' adlı Spotify çalma listesi bulunamadı.",
+                    }
+
+                sp.start_playback(context_uri=chosen["uri"])
+                return {
+                    "ok": True,
+                    "backend": "spotipy",
+                    "playlist": chosen.get("name"),
+                    "uri": chosen.get("uri"),
+                    "message": f"Çalma listesi başlatıldı: {chosen.get('name')}",
+                }
+
+            # httpx fallback
+            pl_resp = self._httpx_request("GET", "/me/playlists", params={"limit": 50})
+            pl_resp.raise_for_status()
+            items = pl_resp.json().get("items") or []
+            best_partial = None
+            for pl in items:
+                if not isinstance(pl, dict):
+                    continue
+                name_norm = self._norm_tr(str(pl.get("name") or ""))
+                if name_norm == target_norm:
+                    chosen = pl
+                    break
+                if best_partial is None and (target_norm in name_norm or name_norm in target_norm):
+                    best_partial = pl
+            if chosen is None:
+                chosen = best_partial
+            if chosen is None:
+                sr = self._httpx_request(
+                    "GET", "/search", params={"q": cleaned, "type": "playlist", "limit": 5}
+                )
+                sr.raise_for_status()
+                s_items = (sr.json().get("playlists") or {}).get("items") or []
+                chosen = next((p for p in s_items if isinstance(p, dict) and p.get("uri")), None)
+
+            if not chosen or not chosen.get("uri"):
+                return {
+                    "ok": False,
+                    "error": "playlist_not_found",
+                    "query": cleaned,
+                    "message": f"'{cleaned}' adlı Spotify çalma listesi bulunamadı.",
+                }
+
+            play_resp = self._httpx_request(
+                "PUT", "/me/player/play", json_body={"context_uri": chosen["uri"]}
+            )
+            play_resp.raise_for_status()
+            return {
+                "ok": True,
+                "backend": "httpx",
+                "playlist": chosen.get("name"),
+                "uri": chosen.get("uri"),
+                "message": f"Çalma listesi başlatıldı: {chosen.get('name')}",
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "error": "spotify_api_error",
+                "detail": str(exc),
+                "message": f"Spotify çalma listesi başlatılamadı: {exc}",
             }
 
     def control(self, action: str, value: int | None = None) -> dict[str, Any]:

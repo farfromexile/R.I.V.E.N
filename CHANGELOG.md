@@ -1,5 +1,14 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## [0.9.3] - 2026-12-29 — Yerel Yayın Başlatma Makrosu (OBS + Spotify)
+### Eklendi
+- **OBS WebSocket v5 İstemcisi (`integrations/obs_client.py`):** Ekstra bağımlılık olmadan (`websockets` + SHA-256 auth) sahne geçişi, mikrofon susturma (masaüstü sesi açık kalır) ve `StartStream` desteği.
+- **Spotify Çalma Listesi Oynatma (`integrations/spotify_client.py`):** Türkçe karakter uyumlu `play_playlist(query)` desteği (`/me/playlists` → `context_uri`).
+- **Gizli Yerel Yayın Profili (`backend/api/stream.py`, `backend/chat_engine.py`, `flutter_app/lib/screens/command_center_screen.dart`):**
+  - `/api/stream/{preset,status,start}` uçları, sohbet komutu (*"yayın başlat"*) ve Komuta Merkezi'nde tek tıkla **"Yayın Başlat"** kartı + ayar penceresi eklendi.
+  - Tüm kişisel sahne/mikrofon/playlist adları ve OBS WebSocket parolası yalnızca `.gitignore` altındaki `data/stream_preset.json` dosyasında tutulur; depoya gönderilmez.
+- **Testler:** `tests/test_stream.py` (OBS WS v5 SHA-256 auth, parola gizleme ve Türkçe playlist normalizasyonu).
+
 ## [0.9.2] - 2026-12-28 — 5 Parmak & Sağa/Sola İtme Algılama İyileştirmesi
 ### Düzeltildi / Eklendi
 - **5 Parmak Algılama & Etiket Kararlılığı (`vision/gesture_engine.py`):**

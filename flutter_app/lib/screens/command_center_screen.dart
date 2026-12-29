@@ -19,6 +19,237 @@ class _CommandCenterScreenState extends State<CommandCenterScreen> {
   double _lightBrightness = 75;
   double _spotifyVolume = 60;
   String? _busyAction;
+  Map<String, dynamic>? _streamPreset;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStreamPreset();
+  }
+
+  Future<void> _loadStreamPreset() async {
+    try {
+      final res = await widget.api.getStreamPreset();
+      if (!mounted) return;
+      final preset = res['preset'];
+      if (preset is Map) {
+        setState(() => _streamPreset = Map<String, dynamic>.from(preset));
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _openStreamPresetDialog() async {
+    final p = _streamPreset ?? <String, dynamic>{};
+    final sceneCtrl = TextEditingController(text: (p['scene_name'] ?? '').toString());
+    final micCtrl = TextEditingController(text: (p['mic_input_name'] ?? '').toString());
+    final deskCtrl = TextEditingController(text: (p['desktop_input_name'] ?? '').toString());
+    final playlistCtrl = TextEditingController(text: (p['spotify_playlist'] ?? '').toString());
+    final portCtrl = TextEditingController(text: (p['obs_port'] ?? 4455).toString());
+    final passCtrl = TextEditingController();
+    bool muteMic = p['mute_mic'] != false;
+    bool startStream = p['start_stream'] != false;
+    bool openSpotify = p['open_spotify'] != false;
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
+          backgroundColor: CrimsonColors.surface1,
+          title: const Text('Yayın Başlat Ayarları (Yerel)'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Bu ayarlar yalnızca yerel data/stream_preset.json içinde saklanır, GitHub\'a gönderilmez.',
+                    style: CrimsonTextStyles.muted,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: sceneCtrl,
+                    decoration: const InputDecoration(labelText: 'OBS Başlangıç Sahnesi'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: micCtrl,
+                    decoration: const InputDecoration(labelText: 'Susturulacak Mikrofon Girişi'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: deskCtrl,
+                    decoration: const InputDecoration(labelText: 'Açık Kalacak Masaüstü Sesi'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: playlistCtrl,
+                    decoration: const InputDecoration(labelText: 'Spotify Çalma Listesi Adı'),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: portCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(labelText: 'OBS WS Port'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        flex: 2,
+                        child: TextField(
+                          controller: passCtrl,
+                          obscureText: true,
+                          decoration: const InputDecoration(
+                            labelText: 'OBS WS Parola (boşsa mevcut korunur)',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Mikrofonu kapat (Masaüstü açık)'),
+                    value: muteMic,
+                    onChanged: (v) => setDlg(() => muteMic = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('OBS yayınını başlat'),
+                    value: startStream,
+                    onChanged: (v) => setDlg(() => startStream = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Spotify ve çalma listesini aç'),
+                    value: openSpotify,
+                    onChanged: (v) => setDlg(() => openSpotify = v),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('İptal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: CrimsonColors.crimson,
+                foregroundColor: CrimsonColors.textPrimary,
+              ),
+              child: const Text('Kaydet'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (saved == true) {
+      final payload = <String, dynamic>{
+        'scene_name': sceneCtrl.text.trim(),
+        'mic_input_name': micCtrl.text.trim(),
+        'desktop_input_name': deskCtrl.text.trim(),
+        'spotify_playlist': playlistCtrl.text.trim(),
+        'obs_port': int.tryParse(portCtrl.text.trim()) ?? 4455,
+        'mute_mic': muteMic,
+        'start_stream': startStream,
+        'open_spotify': openSpotify,
+      };
+      if (passCtrl.text.isNotEmpty) {
+        payload['obs_password'] = passCtrl.text;
+      }
+      await _runAction(
+        'stream_preset_save',
+        () async {
+          final res = await widget.api.updateStreamPreset(payload);
+          final preset = res['preset'];
+          if (mounted && preset is Map) {
+            setState(() => _streamPreset = Map<String, dynamic>.from(preset));
+          }
+          return {'ok': res['ok'] != false, 'message': 'Yayın ayarları yerel olarak kaydedildi.'};
+        },
+        'Yayın ayarları',
+      );
+    }
+
+    sceneCtrl.dispose();
+    micCtrl.dispose();
+    deskCtrl.dispose();
+    playlistCtrl.dispose();
+    portCtrl.dispose();
+    passCtrl.dispose();
+  }
+
+  Widget _buildStreamShortcutPanel() {
+    final p = _streamPreset;
+    final scene = (p?['scene_name'] ?? '').toString().trim();
+    final playlist = (p?['spotify_playlist'] ?? '').toString().trim();
+    final mic = (p?['mic_input_name'] ?? '').toString().trim();
+    final summaryParts = <String>[
+      if (mic.isNotEmpty) 'Mic kapat ($mic)',
+      if (scene.isNotEmpty) 'Sahne: $scene',
+      'Yayını başlat',
+      if (playlist.isNotEmpty) 'Spotify: $playlist',
+    ];
+    final busy = _busyAction == 'stream_start';
+
+    return LabPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            eyebrow: 'YEREL KISAYOL • OBS + SPOTIFY',
+            title: 'Yayın Başlat',
+            accentColor: CrimsonColors.crimson,
+            trailing: IconButton(
+              tooltip: 'Yayın ayarlarını düzenle',
+              onPressed: _openStreamPresetDialog,
+              icon: const Icon(Icons.tune_rounded, size: 18, color: CrimsonColors.cyan),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            summaryParts.isEmpty
+                ? 'Ayar simgesine tıklayarak sahne, mikrofon ve çalma listesini tanımlayın.'
+                : summaryParts.join('  •  '),
+            style: CrimsonTextStyles.muted,
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: busy
+                  ? null
+                  : () => _runAction(
+                        'stream_start',
+                        () => widget.api.startStreamMacro(),
+                        'Yayın Başlat',
+                      ),
+              style: FilledButton.styleFrom(
+                backgroundColor: CrimsonColors.crimson,
+                foregroundColor: CrimsonColors.textPrimary,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              icon: busy
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: CrimsonColors.textPrimary),
+                    )
+                  : const Icon(Icons.live_tv_rounded, size: 18),
+              label: Text(busy ? 'Yayın hazırlanıyor...' : 'Tek Tıkla Yayını Başlat'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   static const _apps = <({String key, String label, IconData icon})>[
     (key: 'antigravity', label: 'Antigravity', icon: Icons.rocket_launch_outlined),
@@ -184,6 +415,8 @@ class _CommandCenterScreenState extends State<CommandCenterScreen> {
                   final leftCol = Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _buildStreamShortcutPanel(),
+                      const SizedBox(height: 16),
                       _buildLaunchersPanel(),
                       const SizedBox(height: 16),
                       _buildEventsPanel(api),

@@ -267,6 +267,36 @@ class ChatEngine:
                 }
             )
 
+        # 4b) Yerel Yayın Başlatma Makrosu (OBS + Spotify — data/stream_preset.json)
+        is_stream_start = any(
+            kw in low
+            for kw in (
+                "yayın başlat",
+                "yayını başlat",
+                "yayin baslat",
+                "yayini baslat",
+                "yayına başla",
+                "yayına geç",
+                "obs yayın başlat",
+                "obs yayını başlat",
+            )
+        )
+        if is_stream_start:
+            from backend.api.stream import execute_stream_start
+
+            st_res = await asyncio.to_thread(execute_stream_start, self.state)
+            actions.append(
+                {
+                    "tool": "stream_start",
+                    "label": "Yayın Başlat",
+                    "ok": bool(st_res.get("ok", False)),
+                    "summary": _safe_short(st_res.get("message") or "Yayın rutini çalıştırıldı.", 400),
+                    "data": st_res,
+                }
+            )
+            await self.state.event_bus.publish("command.stream_start", st_res, source="chat")
+            return actions
+
         # 5) Spotify / müzik doğal Türkçe kontrolü ("spotify" kelimesi geçmese bile!)
         spotify_action: str | None = None
         spotify_query: str | None = None

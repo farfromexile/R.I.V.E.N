@@ -884,6 +884,25 @@ class RivenApiClient extends ChangeNotifier {
     return _postJson('/api/gestures/test/$gestureId', const {});
   }
 
+  // === Yerel Yayın Başlatma Makrosu (OBS + Spotify) ===
+  Future<Map<String, dynamic>> getStreamPreset() async {
+    return _getJson('/api/stream/preset');
+  }
+
+  Future<Map<String, dynamic>> updateStreamPreset(
+    Map<String, dynamic> payload,
+  ) async {
+    return _postJson('/api/stream/preset', payload);
+  }
+
+  Future<Map<String, dynamic>> getStreamStatus() async {
+    return _getJson('/api/stream/status');
+  }
+
+  Future<Map<String, dynamic>> startStreamMacro() async {
+    return _postJson('/api/stream/start', const {});
+  }
+
   static String _capitalize(String s) {
     final trimmed = s.trim();
     if (trimmed.isEmpty) return '';
